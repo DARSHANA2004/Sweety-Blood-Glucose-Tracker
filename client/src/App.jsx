@@ -1,40 +1,65 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { api, clearSession, getStoredSession } from './api';
+import {
+  clearSession,
+  getStoredSession,
+  readingService,
+} from './services/readingService';
 import { getTodayLocalDate } from './constants';
 import AuthForm from './components/AuthForm';
 import ReadingForm from './components/ReadingForm';
-import ReportsSection from './components/ReportsSection';
+import DashboardLayout from './layouts/DashboardLayout';
+import Home from './pages/Home';
+import AddReading from './pages/AddReading';
+import Reports from './pages/Reports';
+import History from './pages/History';
+import Profile from './pages/Profile';
 
 export default function App() {
   const [session, setSession] = useState(() => getStoredSession());
-  const [selectedDate, setSelectedDate] = useState(() => getTodayLocalDate());
-  const [reports, setReports] = useState(null);
+  const [activePage, setActivePage] = useState('home');
+  const [todayDate] = useState(() => getTodayLocalDate());
+  const [selectedReportDate, setSelectedReportDate] = useState(() => getTodayLocalDate());
+
+  const [todayReports, setTodayReports] = useState(null);
+  const [reportData, setReportData] = useState(null);
   const [allReadings, setAllReadings] = useState([]);
   const [loading, setLoading] = useState(false);
   const [pageError, setPageError] = useState('');
+
+  const [quickAddSlot, setQuickAddSlot] = useState('morning');
+  const [modalOpen, setModalOpen] = useState(false);
   const [editingReading, setEditingReading] = useState(null);
 
   const handleLogout = useCallback(() => {
     clearSession();
     setSession(null);
-    setReports(null);
+    setTodayReports(null);
+    setReportData(null);
     setAllReadings([]);
     setEditingReading(null);
+    setModalOpen(false);
     setPageError('');
+    setActivePage('home');
   }, []);
 
-  const loadDashboardData = useCallback(
-    async (date) => {
+  const loadData = useCallback(
+    async (reportDate) => {
       if (!session?.token) return;
       setLoading(true);
       setPageError('');
       try {
-        const [reportsData, readingsData] = await Promise.all([
-          api.getReports(date),
-          api.getReadings(),
-        ]);
-        setReports(reportsData);
-        setAllReadings(readingsData.readings);
+        const requests = [
+          readingService.getReports(todayDate),
+          readingService.getReadings(),
+        ];
+        if (reportDate !== todayDate) {
+          requests.push(readingService.getReports(reportDate));
+        }
+
+        const [todayRes, readingsRes, customReportRes] = await Promise.all(requests);
+        setTodayReports(todayRes);
+        setAllReadings(readingsRes.readings);
+        setReportData(reportDate === todayDate ? todayRes : customReportRes);
       } catch (err) {
         if (err.status === 401) {
           handleLogout();
@@ -45,38 +70,41 @@ export default function App() {
         setLoading(false);
       }
     },
-    [session?.token, handleLogout]
+    [session?.token, todayDate, handleLogout]
   );
 
   useEffect(() => {
     if (session?.token) {
-      loadDashboardData(selectedDate);
+      loadData(selectedReportDate);
     }
-  }, [session?.token, selectedDate, loadDashboardData]);
+  }, [session?.token, selectedReportDate, loadData]);
 
   async function handleSaveReading({ id, date, slot, value }) {
     if (id) {
-      await api.updateReading(id, { date, slot, value });
-      setEditingReading(null);
+      await readingService.updateReading(id, { date, slot, value });
     } else {
-      await api.createReading({ date, slot, value });
+      await readingService.createReading({ date, slot, value });
     }
 
-    if (date !== selectedDate) {
-      setSelectedDate(date);
-    } else {
-      await loadDashboardData(selectedDate);
+    setEditingReading(null);
+    setModalOpen(false);
+    setSelectedReportDate(date);
+    await loadData(date);
+
+    if (activePage === 'add') {
+      setActivePage('home');
     }
   }
 
   async function handleDeleteReading(reading) {
     setPageError('');
     try {
-      await api.deleteReading(reading.id);
+      await readingService.deleteReading(reading.id);
       if (editingReading?.id === reading.id) {
         setEditingReading(null);
+        setModalOpen(false);
       }
-      await loadDashboardData(selectedDate);
+      await loadData(selectedReportDate);
     } catch (err) {
       if (err.status === 401) {
         handleLogout();
@@ -86,156 +114,130 @@ export default function App() {
     }
   }
 
+  function openQuickAdd(slotKey = 'morning') {
+    setEditingReading(null);
+    setQuickAddSlot(slotKey);
+    setModalOpen(true);
+  }
+
+  function openEditReading(reading) {
+    setEditingReading(reading);
+    setModalOpen(true);
+  }
+
+  function handleNavigate(page) {
+    if (page === 'add') {
+      setEditingReading(null);
+      setQuickAddSlot('morning');
+    }
+    setActivePage(page);
+  }
+
   if (!session) {
     return <AuthForm onLoginSuccess={(data) => setSession(data)} />;
   }
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <div className="brand-row">
-            <span className="brand-badge">Sweety</span>
-            <span className="brand-subtitle">Blood Glucose Tracker</span>
-          </div>
-          <div className="user-row">
-            <span className="user-name">Hi, {session.user.name}</span>
-            <button type="button" className="btn btn-secondary btn-small" onClick={handleLogout}>
-              Log out
-            </button>
-          </div>
+    <DashboardLayout
+      activePage={activePage}
+      onNavigate={handleNavigate}
+      user={session.user}
+      onLogout={handleLogout}
+    >
+      {pageError && (
+        <div className="alert alert-error" role="alert" style={{ marginBottom: '1rem' }}>
+          {pageError}
         </div>
-      </header>
+      )}
 
-      <main className="main-content">
-        <div className="date-toolbar card">
-          <div>
-            <h1 className="page-title">Your Glucose Overview</h1>
-            <p className="muted small">
-              Select a date to view daily, month-to-date, and previous month reports.
-            </p>
-          </div>
-          <div className="date-picker-group">
-            <label htmlFor="report-date">Report date</label>
-            <div className="date-controls">
-              <input
-                id="report-date"
-                type="date"
-                value={selectedDate}
-                onChange={(e) => {
-                  if (e.target.value) {
-                    setSelectedDate(e.target.value);
-                  }
-                }}
-              />
-              <button
-                type="button"
-                className="btn btn-secondary btn-small"
-                onClick={() => setSelectedDate(getTodayLocalDate())}
-              >
-                Today
-              </button>
-            </div>
-          </div>
-        </div>
+      {activePage === 'home' && (
+        <Home
+          user={session.user}
+          todayDate={todayDate}
+          todayReports={todayReports}
+          allReadings={allReadings}
+          onOpenQuickAdd={openQuickAdd}
+          onEditReading={openEditReading}
+          onDeleteReading={handleDeleteReading}
+          onNavigate={handleNavigate}
+        />
+      )}
 
-        {pageError && (
-          <div className="alert alert-error" role="alert">
-            {pageError}
-          </div>
-        )}
+      {activePage === 'add' && (
+        <AddReading
+          user={session.user}
+          initialSlot={quickAddSlot}
+          editingReading={editingReading}
+          onSave={handleSaveReading}
+          onCancelEdit={() => {
+            setEditingReading(null);
+            setActivePage('home');
+          }}
+          onNavigate={handleNavigate}
+        />
+      )}
 
-        <div className="dashboard-grid">
-          <div className="sidebar-col">
+      {activePage === 'reports' && (
+        <Reports
+          user={session.user}
+          selectedDate={selectedReportDate}
+          onChangeDate={setSelectedReportDate}
+          reports={reportData}
+          loading={loading}
+          onEditReading={openEditReading}
+          onDeleteReading={handleDeleteReading}
+          onNavigate={handleNavigate}
+        />
+      )}
+
+      {activePage === 'history' && (
+        <History
+          user={session.user}
+          readings={allReadings}
+          onEditReading={openEditReading}
+          onDeleteReading={handleDeleteReading}
+          onSelectReportDate={(date) => {
+            setSelectedReportDate(date);
+            setActivePage('reports');
+          }}
+          onNavigate={handleNavigate}
+        />
+      )}
+
+      {activePage === 'profile' && (
+        <Profile
+          user={session.user}
+          totalReadings={allReadings.length}
+          onLogout={handleLogout}
+        />
+      )}
+
+      {modalOpen && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setModalOpen(false);
+              setEditingReading(null);
+            }
+          }}
+        >
+          <div className="card modal-card">
             <ReadingForm
-              selectedDate={selectedDate}
+              initialDate={editingReading?.date || todayDate}
+              initialSlot={editingReading?.slot || quickAddSlot}
               editingReading={editingReading}
-              onCancelEdit={() => setEditingReading(null)}
               onSave={handleSaveReading}
-            />
-          </div>
-
-          <div className="reports-col">
-            <ReportsSection
-              reports={reports}
-              loading={loading}
-              editingId={editingReading?.id}
-              onEdit={(reading) => setEditingReading(reading)}
-              onDelete={handleDeleteReading}
+              onCancel={() => {
+                setModalOpen(false);
+                setEditingReading(null);
+              }}
             />
           </div>
         </div>
-
-        <section className="card history-card">
-          <div className="card-header row-between">
-            <div>
-              <h2>All recorded readings</h2>
-              <p className="muted small">
-                {allReadings.length === 0
-                  ? 'No readings saved yet.'
-                  : `${allReadings.length} total reading${allReadings.length === 1 ? '' : 's'} saved`}
-              </p>
-            </div>
-          </div>
-
-          {allReadings.length === 0 ? (
-            <div className="empty-state">
-              <p>Your reading history is empty. Add your first glucose reading above.</p>
-            </div>
-          ) : (
-            <div className="table-wrap">
-              <table className="history-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Time slot</th>
-                    <th>Value</th>
-                    <th className="actions-col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {allReadings.map((reading) => (
-                    <tr key={reading.id}>
-                      <td>
-                        <button
-                          type="button"
-                          className="link-btn"
-                          onClick={() => setSelectedDate(reading.date)}
-                          title="View report for this date"
-                        >
-                          {reading.date}
-                        </button>
-                      </td>
-                      <td>{reading.slotLabel}</td>
-                      <td>
-                        <strong>{reading.value} mg/dl</strong>
-                      </td>
-                      <td className="actions-col">
-                        <div className="reading-actions">
-                          <button
-                            type="button"
-                            className="btn btn-small btn-secondary"
-                            onClick={() => setEditingReading(reading)}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-small btn-danger"
-                            onClick={() => handleDeleteReading(reading)}
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      </main>
-    </div>
+      )}
+    </DashboardLayout>
   );
 }

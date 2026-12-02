@@ -15,6 +15,7 @@ Sweety is a full-stack web application where a diabetes patient can sign up, log
 ```
 .
 ├── package.json
+├── dev.js
 ├── README.md
 ├── server/
 │   ├── package.json
@@ -41,18 +42,33 @@ Sweety is a full-stack web application where a diabetes patient can sign up, log
 │       └── api.test.js
 └── client/
     ├── package.json
+    ├── .env.example
     ├── vite.config.js
     ├── index.html
     └── src/
         ├── App.jsx
-        ├── api.js
         ├── constants.js
         ├── index.css
         ├── main.jsx
-        └── components/
-            ├── AuthForm.jsx
-            ├── ReadingForm.jsx
-            └── ReportsSection.jsx
+        ├── components/
+        │   ├── AuthForm.jsx
+        │   ├── GlucoseSummary.jsx
+        │   ├── Header.jsx
+        │   ├── ReadingCard.jsx
+        │   ├── ReadingForm.jsx
+        │   ├── ReadingProgress.jsx
+        │   ├── Sidebar.jsx
+        │   └── WeeklyChart.jsx
+        ├── layouts/
+        │   └── DashboardLayout.jsx
+        ├── pages/
+        │   ├── AddReading.jsx
+        │   ├── History.jsx
+        │   ├── Home.jsx
+        │   ├── Profile.jsx
+        │   └── Reports.jsx
+        └── services/
+            └── readingService.js
 ```
 
 ## Setup & Running Locally
@@ -84,22 +100,30 @@ CLIENT_ORIGIN=http://localhost:5173
 
 ### 3. Install dependencies & initialize the schema
 
+Single-line install for both backend and frontend:
+
 ```bash
-npm --prefix server install
-npm --prefix client install
-npm run db:init
+npm run install:all && npm run db:init
 ```
+
+*(On Windows PowerShell if `npm.ps1` is blocked by execution policy, use `npm.cmd run install:all; npm.cmd run db:init`.)*
 
 ### 4. Start the API and React frontend
 
-In two terminals:
+Run both backend (`http://localhost:4000`) and frontend (`http://localhost:5173`) in a single command:
 
 ```bash
-# Terminal 1 — Express API on http://localhost:4000
-npm run dev:server
+npm run dev
+```
 
-# Terminal 2 — React Vite dev server on http://localhost:5173
-npm run dev:client
+Or run them separately in two terminals:
+
+```bash
+# Terminal 1 — Backend API (http://localhost:4000)
+npm --prefix server run dev
+
+# Terminal 2 — Frontend React app (http://localhost:5173)
+npm --prefix client run dev
 ```
 
 Open `http://localhost:5173` in your browser.

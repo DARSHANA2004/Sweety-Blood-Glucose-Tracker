@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { SLOTS, validateReadingClient } from '../constants';
+import { SLOTS, getTodayLocalDate, validateReadingClient } from '../constants';
 
 export default function ReadingForm({
-  selectedDate,
+  initialDate,
+  initialSlot = 'morning',
   editingReading,
-  onCancelEdit,
+  onCancel,
   onSave,
 }) {
-  const [date, setDate] = useState(selectedDate);
-  const [slot, setSlot] = useState('morning');
+  const [date, setDate] = useState(initialDate || getTodayLocalDate());
+  const [slot, setSlot] = useState(initialSlot);
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -20,9 +21,12 @@ export default function ReadingForm({
       setValue(String(editingReading.value));
       setError('');
     } else {
-      setDate(selectedDate);
+      setDate(initialDate || getTodayLocalDate());
+      setSlot(initialSlot || 'morning');
+      setValue('');
+      setError('');
     }
-  }, [editingReading, selectedDate]);
+  }, [editingReading, initialDate, initialSlot]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -53,10 +57,14 @@ export default function ReadingForm({
   }
 
   return (
-    <section className="card">
-      <div className="card-header">
-        <h2>{editingReading ? 'Edit reading' : 'Add glucose reading'}</h2>
-        <p className="muted small">Up to 4 readings per day (40–600 mg/dl).</p>
+    <div className="stack">
+      <div>
+        <h2 style={{ marginBottom: '0.2rem' }}>
+          {editingReading ? 'Edit glucose reading' : 'Record a reading'}
+        </h2>
+        <p className="muted small" style={{ marginBottom: 0 }}>
+          Add your blood glucose measurement (up to 4 readings per day, 40–600 mg/dl).
+        </p>
       </div>
 
       {error && (
@@ -80,21 +88,25 @@ export default function ReadingForm({
         </div>
 
         <div className="field">
-          <label htmlFor="reading-slot">Time slot</label>
-          <select
-            id="reading-slot"
-            value={slot}
-            onChange={(e) => {
-              setSlot(e.target.value);
-              if (error) setError('');
-            }}
-          >
+          <label>Time slot</label>
+          <div className="slot-selector-grid" role="radiogroup" aria-label="Time slot">
             {SLOTS.map((item) => (
-              <option key={item.key} value={item.key}>
-                {item.label}
-              </option>
+              <button
+                key={item.key}
+                type="button"
+                role="radio"
+                aria-checked={slot === item.key}
+                className={`slot-option-btn ${slot === item.key ? 'selected' : ''}`}
+                onClick={() => {
+                  setSlot(item.key);
+                  if (error) setError('');
+                }}
+              >
+                <span className="slot-option-title">{item.label}</span>
+                <span className="slot-option-hint">{item.hint}</span>
+              </button>
             ))}
-          </select>
+          </div>
         </div>
 
         <div className="field">
@@ -104,7 +116,7 @@ export default function ReadingForm({
               id="reading-value"
               type="text"
               inputMode="numeric"
-              placeholder="e.g. 118"
+              placeholder="e.g. 115"
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
@@ -121,13 +133,13 @@ export default function ReadingForm({
               ? 'Saving...'
               : editingReading
               ? 'Save changes'
-              : 'Add reading'}
+              : 'Save reading'}
           </button>
-          {editingReading && (
+          {onCancel && (
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={onCancelEdit}
+              onClick={onCancel}
               disabled={submitting}
             >
               Cancel
@@ -135,6 +147,6 @@ export default function ReadingForm({
           )}
         </div>
       </form>
-    </section>
+    </div>
   );
 }

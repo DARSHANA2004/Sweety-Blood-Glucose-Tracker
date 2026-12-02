@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { api, saveSession } from '../api';
+import { readingService, saveSession } from '../services/readingService';
 
 export default function AuthForm({ onLoginSuccess }) {
   const [mode, setMode] = useState('login');
@@ -45,12 +45,12 @@ export default function AuthForm({ onLoginSuccess }) {
     setSubmitting(true);
     try {
       if (mode === 'register') {
-        await api.register({ name: cleanName, email: cleanEmail, password });
+        await readingService.register({ name: cleanName, email: cleanEmail, password });
         setPassword('');
         setMode('login');
         setNotice('Account created! Please log in with your email and password.');
       } else {
-        const data = await api.login({ email: cleanEmail, password });
+        const data = await readingService.login({ email: cleanEmail, password });
         saveSession(data.token, data.user);
         onLoginSuccess(data);
       }
@@ -65,10 +65,13 @@ export default function AuthForm({ onLoginSuccess }) {
     <div className="auth-wrapper">
       <div className="card auth-card">
         <div className="auth-brand">
-          <div className="brand-badge">Sweety</div>
-          <h1>Blood Glucose Tracker</h1>
-          <p className="muted">
-            Log up to 4 readings a day and track your daily and monthly progress.
+          <div className="brand-mark">
+            <span className="brand-dot" aria-hidden="true" />
+            Sweety
+          </div>
+          <h1>Your glucose, your health</h1>
+          <p className="muted small">
+            Log up to 4 readings a day and follow your daily and monthly trends.
           </p>
         </div>
 

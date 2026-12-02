@@ -4,7 +4,9 @@
   "private": true,
   "description": "Sweety - Blood Glucose Tracker",
   "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
     "db:init": "npm --prefix server run db:init",
+    "dev": "node dev.js",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
     "build:client": "npm --prefix client run build",

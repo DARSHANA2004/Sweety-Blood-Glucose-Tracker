@@ -1,5 +1,6 @@
 const TOKEN_KEY = 'sweety_token';
 const USER_KEY = 'sweety_user';
+const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
 
 export function getStoredSession() {
   const token = localStorage.getItem(TOKEN_KEY);
@@ -33,7 +34,7 @@ async function request(path, options = {}) {
     headers.Authorization = `Bearer ${session.token}`;
   }
 
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers,
   });
@@ -48,7 +49,7 @@ async function request(path, options = {}) {
   return data;
 }
 
-export const api = {
+export const readingService = {
   register(payload) {
     return request('/auth/register', {
       method: 'POST',
@@ -60,6 +61,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     });
+  },
+  getMe() {
+    return request('/auth/me');
   },
   getReadings(date) {
     const query = date ? `?date=${encodeURIComponent(date)}` : '';
