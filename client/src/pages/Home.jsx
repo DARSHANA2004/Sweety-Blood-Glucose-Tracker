@@ -2,6 +2,7 @@ import React from 'react';
 import Header from '../components/Header';
 import GlucoseSummary from '../components/GlucoseSummary';
 import ReadingProgress from '../components/ReadingProgress';
+import ReadingCard from '../components/ReadingCard';
 import WeeklyChart from '../components/WeeklyChart';
 import { formatAverage, formatLongDate, getGreeting } from '../constants';
 
@@ -13,12 +14,17 @@ export default function Home({
   onOpenQuickAdd,
   onEditReading,
   onDeleteReading,
+  onSeedDemo,
   onNavigate,
 }) {
   const daily = todayReports?.daily;
   const monthToDate = todayReports?.monthToDate;
   const monthly = todayReports?.monthly;
   const greeting = getGreeting();
+
+  const previousReadings = allReadings
+    .filter((r) => r.date < todayDate)
+    .slice(0, 6);
 
   return (
     <div className="stack-lg">
@@ -38,7 +44,7 @@ export default function Home({
       <section className="card quick-add-banner">
         <div>
           <h2>Record a reading</h2>
-          <p>Add your blood glucose measurement for today or an earlier date.</p>
+          <p>Add today&apos;s blood glucose measurement (up to 4 slots per day).</p>
         </div>
         <button
           type="button"
@@ -106,6 +112,53 @@ export default function Home({
           </button>
         </section>
       </div>
+
+      {/* Recent previous-date readings with visible Edit / Delete options */}
+      <section className="card">
+        <div className="progress-header">
+          <div>
+            <h2>Recent previous readings</h2>
+            <p className="muted small" style={{ marginBottom: 0 }}>
+              View, edit, or delete readings from earlier dates.
+            </p>
+          </div>
+          <div className="button-row">
+            {allReadings.length === 0 && onSeedDemo && (
+              <button type="button" className="btn btn-soft btn-small" onClick={onSeedDemo}>
+                Load sample previous data
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-secondary btn-small"
+              onClick={() => onNavigate('history')}
+            >
+              View full history
+            </button>
+          </div>
+        </div>
+
+        {previousReadings.length === 0 ? (
+          <div className="empty-state">
+            <p>
+              No previous-date readings yet. Load sample previous data or check back after
+              logging readings over multiple days.
+            </p>
+          </div>
+        ) : (
+          <div className="stack">
+            {previousReadings.map((reading) => (
+              <ReadingCard
+                key={reading.id}
+                reading={reading}
+                showDate
+                onEdit={onEditReading}
+                onDelete={onDeleteReading}
+              />
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

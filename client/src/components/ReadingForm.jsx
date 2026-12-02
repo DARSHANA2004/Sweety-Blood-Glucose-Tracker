@@ -8,7 +8,8 @@ export default function ReadingForm({
   onCancel,
   onSave,
 }) {
-  const [date, setDate] = useState(initialDate || getTodayLocalDate());
+  const today = getTodayLocalDate();
+  const [date, setDate] = useState(initialDate || today);
   const [slot, setSlot] = useState(initialSlot);
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
@@ -28,9 +29,33 @@ export default function ReadingForm({
     }
   }, [editingReading, initialDate, initialSlot]);
 
+  function handleDateChange(nextDate) {
+    setDate(nextDate);
+    const currentToday = getTodayLocalDate();
+    if (!nextDate) {
+      setError('Please select a valid date.');
+      return;
+    }
+    if (nextDate > currentToday) {
+      setError('Date cannot be in the future.');
+      return;
+    }
+    if (!editingReading && nextDate < currentToday) {
+      setError('You can only choose the present date.');
+      return;
+    }
+    setError('');
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+
+    const currentToday = getTodayLocalDate();
+    if (!editingReading && date && date < currentToday) {
+      setError('You can only choose the present date.');
+      return;
+    }
 
     const clientError = validateReadingClient({ date, slot, value });
     if (clientError) {
@@ -63,7 +88,9 @@ export default function ReadingForm({
           {editingReading ? 'Edit glucose reading' : 'Record a reading'}
         </h2>
         <p className="muted small" style={{ marginBottom: 0 }}>
-          Add your blood glucose measurement (up to 4 readings per day, 40–600 mg/dl).
+          {editingReading
+            ? `Updating reading for ${editingReading.date}.`
+            : 'Add your blood glucose measurement for today (up to 4 readings per day, 40–600 mg/dl).'}
         </p>
       </div>
 
@@ -80,11 +107,13 @@ export default function ReadingForm({
             id="reading-date"
             type="date"
             value={date}
-            onChange={(e) => {
-              setDate(e.target.value);
-              if (error) setError('');
-            }}
+            onChange={(e) => handleDateChange(e.target.value)}
           />
+          {!editingReading && (
+            <span className="muted small">
+              New readings can only be added for today&apos;s date ({today}).
+            </span>
+          )}
         </div>
 
         <div className="field">
@@ -99,7 +128,9 @@ export default function ReadingForm({
                 className={`slot-option-btn ${slot === item.key ? 'selected' : ''}`}
                 onClick={() => {
                   setSlot(item.key);
-                  if (error) setError('');
+                  if (error && error !== 'You can only choose the present date.') {
+                    setError('');
+                  }
                 }}
               >
                 <span className="slot-option-title">{item.label}</span>
@@ -120,7 +151,9 @@ export default function ReadingForm({
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
-                if (error) setError('');
+                if (error && error !== 'You can only choose the present date.') {
+                  setError('');
+                }
               }}
             />
             <span className="unit-suffix">mg/dl</span>

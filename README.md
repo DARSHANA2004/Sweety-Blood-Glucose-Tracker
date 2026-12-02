@@ -100,11 +100,13 @@ CLIENT_ORIGIN=http://localhost:5173
 
 ### 3. Install dependencies & initialize the schema
 
-Single-line install for both backend and frontend:
+Single-line install, schema init, and optional sample previous-date seeding:
 
 ```bash
-npm run install:all && npm run db:init
+npm run install:all && npm run db:init && npm run db:seed
 ```
+
+`db:seed` creates a demo account (`demo@sweety.app` / `demo1234`) with sample readings for previous dates and the previous month.
 
 *(On Windows PowerShell if `npm.ps1` is blocked by execution policy, use `npm.cmd run install:all; npm.cmd run db:init`.)*
 

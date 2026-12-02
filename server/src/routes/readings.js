@@ -7,6 +7,7 @@ const {
   validateReadingInput,
 } = require('../utils/validation');
 const { normalizeDateValue, serializeReading } = require('../utils/reports');
+const { seedSampleReadingsForUser } = require('../db/seed');
 
 function sortReadings(readings) {
   return readings.sort((a, b) => {
@@ -52,6 +53,15 @@ function createReadingsRouter(pool, getToday) {
       const result = await pool.query(queryText, params);
       const readings = sortReadings(result.rows.map(serializeReading));
       return res.json({ readings });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  router.post('/seed-demo', async (req, res, next) => {
+    try {
+      const inserted = await seedSampleReadingsForUser(pool, req.user.id, getToday());
+      return res.json({ inserted });
     } catch (err) {
       return next(err);
     }

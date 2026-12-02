@@ -5,6 +5,7 @@ import {
   readingService,
 } from './services/readingService';
 import { getTodayLocalDate } from './constants';
+import Landing from './pages/Landing';
 import AuthForm from './components/AuthForm';
 import ReadingForm from './components/ReadingForm';
 import DashboardLayout from './layouts/DashboardLayout';
@@ -16,6 +17,7 @@ import Profile from './pages/Profile';
 
 export default function App() {
   const [session, setSession] = useState(() => getStoredSession());
+  const [authView, setAuthView] = useState(null); // null -> Landing, 'login' | 'register' -> AuthForm
   const [activePage, setActivePage] = useState('home');
   const [todayDate] = useState(() => getTodayLocalDate());
   const [selectedReportDate, setSelectedReportDate] = useState(() => getTodayLocalDate());
@@ -33,6 +35,7 @@ export default function App() {
   const handleLogout = useCallback(() => {
     clearSession();
     setSession(null);
+    setAuthView(null);
     setTodayReports(null);
     setReportData(null);
     setAllReadings([]);
@@ -114,6 +117,16 @@ export default function App() {
     }
   }
 
+  async function handleSeedDemo() {
+    setPageError('');
+    try {
+      await readingService.seedDemo();
+      await loadData(selectedReportDate);
+    } catch (err) {
+      setPageError(err.message);
+    }
+  }
+
   function openQuickAdd(slotKey = 'morning') {
     setEditingReading(null);
     setQuickAddSlot(slotKey);
@@ -134,7 +147,19 @@ export default function App() {
   }
 
   if (!session) {
-    return <AuthForm onLoginSuccess={(data) => setSession(data)} />;
+    if (authView) {
+      return (
+        <AuthForm
+          initialMode={authView}
+          onBack={() => setAuthView(null)}
+          onLoginSuccess={(data) => {
+            setAuthView(null);
+            setSession(data);
+          }}
+        />
+      );
+    }
+    return <Landing onOpenAuth={(mode) => setAuthView(mode)} />;
   }
 
   return (
@@ -159,6 +184,7 @@ export default function App() {
           onOpenQuickAdd={openQuickAdd}
           onEditReading={openEditReading}
           onDeleteReading={handleDeleteReading}
+          onSeedDemo={handleSeedDemo}
           onNavigate={handleNavigate}
         />
       )}

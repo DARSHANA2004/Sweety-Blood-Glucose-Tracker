@@ -34,14 +34,36 @@ async function request(path, options = {}) {
     headers.Authorization = `Bearer ${session.token}`;
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    const netError = new Error(
+      'Unable to reach the Sweety server. Please start PostgreSQL and the backend API.'
+    );
+    netError.status = 0;
+    throw netError;
+  }
 
-  const data = await response.json().catch(() => ({}));
+  const rawText = await response.text();
+  let data = {};
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      data = {};
+    }
+  }
+
   if (!response.ok) {
-    const error = new Error(data.error || 'Request failed.');
+    const fallback =
+      response.status >= 500 && !data.error
+        ? 'Backend API is unavailable (port 4000). Please start PostgreSQL and the backend server.'
+        : 'Request failed.';
+    const error = new Error(data.error || fallback);
     error.status = response.status;
     throw error;
   }
@@ -84,6 +106,11 @@ export const readingService = {
   deleteReading(id) {
     return request(`/readings/${id}`, {
       method: 'DELETE',
+    });
+  },
+  seedDemo() {
+    return request('/readings/seed-demo', {
+      method: 'POST',
     });
   },
   getReports(date) {

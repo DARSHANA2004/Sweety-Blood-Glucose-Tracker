@@ -1,19 +1,34 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { readingService, saveSession } from '../services/readingService';
 
-export default function AuthForm({ onLoginSuccess }) {
-  const [mode, setMode] = useState('login');
+export default function AuthForm({ initialMode = 'login', onBack, onLoginSuccess }) {
+  const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [seedSampleData, setSeedSampleData] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    setMode(initialMode);
+    setError('');
+    setNotice('');
+  }, [initialMode]);
 
   function switchMode(nextMode) {
     setMode(nextMode);
     setError('');
     setNotice('');
+  }
+
+  function fillDemoCredentials() {
+    setMode('login');
+    setEmail('demo@sweety.app');
+    setPassword('demo1234');
+    setError('');
+    setNotice('Demo credentials filled. Click Log in to view sample history.');
   }
 
   async function handleSubmit(e) {
@@ -45,7 +60,12 @@ export default function AuthForm({ onLoginSuccess }) {
     setSubmitting(true);
     try {
       if (mode === 'register') {
-        await readingService.register({ name: cleanName, email: cleanEmail, password });
+        await readingService.register({
+          name: cleanName,
+          email: cleanEmail,
+          password,
+          seedSampleData,
+        });
         setPassword('');
         setMode('login');
         setNotice('Account created! Please log in with your email and password.');
@@ -64,6 +84,14 @@ export default function AuthForm({ onLoginSuccess }) {
   return (
     <div className="auth-wrapper">
       <div className="card auth-card">
+        {onBack && (
+          <div style={{ marginBottom: '0.75rem' }}>
+            <button type="button" className="link-btn small" onClick={onBack}>
+              ← Back to home
+            </button>
+          </div>
+        )}
+
         <div className="auth-brand">
           <div className="brand-mark">
             <span className="brand-dot" aria-hidden="true" />
@@ -146,6 +174,17 @@ export default function AuthForm({ onLoginSuccess }) {
             />
           </div>
 
+          {mode === 'register' && (
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={seedSampleData}
+                onChange={(e) => setSeedSampleData(e.target.checked)}
+              />
+              <span>Include sample readings for previous dates</span>
+            </label>
+          )}
+
           <button type="submit" className="btn btn-primary" disabled={submitting}>
             {submitting
               ? mode === 'register'
@@ -156,6 +195,17 @@ export default function AuthForm({ onLoginSuccess }) {
               : 'Log in'}
           </button>
         </form>
+
+        {mode === 'login' && (
+          <div className="demo-hint-box">
+            <span className="muted small">
+              Demo account: <code>demo@sweety.app</code> / <code>demo1234</code>
+            </span>
+            <button type="button" className="link-btn small" onClick={fillDemoCredentials}>
+              Use demo
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

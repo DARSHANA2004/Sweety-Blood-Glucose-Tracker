@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { validateRegisterInput, validateLoginInput } = require('../utils/validation');
 const { authenticateToken, getJwtSecret } = require('../middleware/auth');
+const { seedSampleReadingsForUser } = require('../db/seed');
 
 const BCRYPT_ROUNDS = 10;
 
@@ -35,6 +36,10 @@ function createAuthRouter(pool) {
       );
 
       const user = inserted.rows[0];
+      if (req.body && req.body.seedSampleData === true) {
+        await seedSampleReadingsForUser(pool, user.id);
+      }
+
       return res.status(201).json({
         user: {
           id: user.id,
