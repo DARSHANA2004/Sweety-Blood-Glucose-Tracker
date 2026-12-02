@@ -1,0 +1,8 @@
+function errorHandler(err, req, res, _next) {
+  console.error(err);
+  const status = err.status || 500;
+  const message = status >= 500 ? 'Something went wrong on the server.' : err.message;
+  res.status(status).json({ error: message });
+}
+
+module.exports = { errorHandler };

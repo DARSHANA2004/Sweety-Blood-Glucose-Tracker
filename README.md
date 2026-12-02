@@ -1,0 +1,142 @@
+# Sweety — Blood Glucose Tracker
+
+Sweety is a full-stack web application where a diabetes patient can sign up, log in, record up to 4 blood glucose readings per day, edit or delete their readings, and view **Daily**, **Month-to-date**, and **Monthly** (previous month) summary reports.
+
+## Tech Stack
+
+- **Backend:** Node.js + Express (`server/`)
+- **Database:** PostgreSQL (`pg`, SQL schema in `server/src/db/schema.sql`)
+- **Frontend:** React + Vite (`client/`)
+- **Auth & Security:** `bcrypt` password hashing + JWT Bearer authentication
+- **Tests:** Node's built-in test runner (`node --test`), `supertest`, and `pg-mem`
+
+## Project Structure
+
+```
+.
+├── package.json
+├── README.md
+├── server/
+│   ├── package.json
+│   ├── .env.example
+│   ├── src/
+│   │   ├── app.js
+│   │   ├── index.js
+│   │   ├── db/
+│   │   │   ├── pool.js
+│   │   │   ├── schema.sql
+│   │   │   └── init.js
+│   │   ├── middleware/
+│   │   │   ├── auth.js
+│   │   │   └── errorHandler.js
+│   │   ├── routes/
+│   │   │   ├── auth.js
+│   │   │   ├── readings.js
+│   │   │   └── reports.js
+│   │   └── utils/
+│   │       ├── validation.js
+│   │       └── reports.js
+│   └── tests/
+│       ├── validation.test.js
+│       └── api.test.js
+└── client/
+    ├── package.json
+    ├── vite.config.js
+    ├── index.html
+    └── src/
+        ├── App.jsx
+        ├── api.js
+        ├── constants.js
+        ├── index.css
+        ├── main.jsx
+        └── components/
+            ├── AuthForm.jsx
+            ├── ReadingForm.jsx
+            └── ReportsSection.jsx
+```
+
+## Setup & Running Locally
+
+### 1. Start PostgreSQL and create the database
+
+If you are using the local PostgreSQL 17 binaries installed at `C:\Users\Admin\AppData\Local\Programs\PostgreSQL\pgsql\bin`, start PostgreSQL with:
+
+```powershell
+& "C:\Users\Admin\AppData\Local\Programs\PostgreSQL\pgsql\bin\pg_ctl.exe" -D "C:\Users\Admin\AppData\Local\Programs\PostgreSQL\data" -l "C:\Users\Admin\AppData\Local\Programs\PostgreSQL\postgres.log" -o "-p 5432" start
+```
+
+Create a database named `sweety` in PostgreSQL (already created if you followed the local setup):
+
+```sql
+CREATE DATABASE sweety;
+```
+
+### 2. Configure environment variables
+
+Copy `server/.env.example` to `server/.env` and update values if needed:
+
+```env
+PORT=4000
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/sweety
+JWT_SECRET=change-this-to-a-secure-random-secret
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+### 3. Install dependencies & initialize the schema
+
+```bash
+npm --prefix server install
+npm --prefix client install
+npm run db:init
+```
+
+### 4. Start the API and React frontend
+
+In two terminals:
+
+```bash
+# Terminal 1 — Express API on http://localhost:4000
+npm run dev:server
+
+# Terminal 2 — React Vite dev server on http://localhost:5173
+npm run dev:client
+```
+
+Open `http://localhost:5173` in your browser.
+
+### 5. Run tests
+
+```bash
+npm test
+```
+
+## Features & Validation Rules
+
+### Authentication
+- Users register with `name`, `email`, and `password` (minimum 6 characters).
+- Passwords are hashed with `bcrypt` (`10` salt rounds); plain text passwords are never stored.
+- Authenticated users receive a JWT and only view, edit, or delete their own readings.
+
+### Readings
+Each reading includes a `date` (`YYYY-MM-DD`), a `slot` (`Morning (fasting)`, `After breakfast`, `After lunch`, `After dinner`), and a `value` (`mg/dl`).
+
+Validation enforced on both the React UI and Express API:
+- **Value required:** `"Please enter a glucose value."`
+- **Whole number 40–600:** `"Value must be between 40 and 600 mg/dl."`
+- **One reading per slot per day:** e.g. `"You already have an After lunch reading for this date."`
+- **Maximum 4 readings per day:** `"You can add only 4 readings per day."`
+- **No future dates:** `"Date cannot be in the future."`
+
+### Reports
+Given a selected date (e.g., `15 Oct 2026`):
+- **Daily** (`15 Oct 2026`): highest, lowest, average (1 decimal), count, and ordered readings with slot labels.
+- **Month-to-date** (`1 Oct – 15 Oct 2026`): highest, lowest, average (1 decimal), and count.
+- **Monthly (Previous)** (`1 Sep – 30 Sep 2026`): highest, lowest, average (1 decimal), and count for the full previous calendar month.
+- Friendly empty states are displayed when a period has no readings.
+
+## Assumptions
+
+1. **Local calendar dates (`YYYY-MM-DD`):** Readings represent calendar dates without time-of-day timestamps, stored as PostgreSQL `DATE`. Future-date checks compare against the server's local calendar date (assuming patient and server share the same local date in local/single-region deployment).
+2. **Sign-up then log-in flow:** Registering creates the user account and redirects the user to the Log in tab to sign in with their credentials, matching the assignment flow.
+3. **Authentication via JWT in `localStorage`:** Keeps local API/proxy setup simple for a fresher-level project; for hardened production, HTTP-only cookies could be used.
+4. **In-memory PostgreSQL for automated tests:** Tests use `pg-mem` loaded with `server/src/db/schema.sql` so `npm test` runs reliably without wiping a live database.
