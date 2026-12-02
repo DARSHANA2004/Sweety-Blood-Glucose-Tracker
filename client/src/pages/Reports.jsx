@@ -47,6 +47,7 @@ export default function Reports({
   onChangeDate,
   reports,
   loading,
+  careSettings,
   onEditReading,
   onDeleteReading,
   onNavigate,
@@ -138,6 +139,7 @@ export default function Reports({
                   <ReadingCard
                     key={reading.id}
                     reading={reading}
+                    careSettings={careSettings}
                     onEdit={onEditReading}
                     onDelete={onDeleteReading}
                   />

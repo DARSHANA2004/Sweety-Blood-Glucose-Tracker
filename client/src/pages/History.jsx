@@ -6,6 +6,7 @@ import { SLOTS } from '../constants';
 export default function History({
   user,
   readings = [],
+  careSettings,
   onEditReading,
   onDeleteReading,
   onSelectReportDate,
@@ -106,6 +107,7 @@ export default function History({
                 <ReadingCard
                   reading={reading}
                   showDate
+                  careSettings={careSettings}
                   onEdit={onEditReading}
                   onDelete={onDeleteReading}
                 />

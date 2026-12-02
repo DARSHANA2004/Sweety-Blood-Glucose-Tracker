@@ -1,9 +1,12 @@
 import React from 'react';
 import Header from '../components/Header';
 import GlucoseSummary from '../components/GlucoseSummary';
+import GuidancePanel from '../components/GuidancePanel';
 import ReadingProgress from '../components/ReadingProgress';
 import ReadingCard from '../components/ReadingCard';
 import WeeklyChart from '../components/WeeklyChart';
+import ConsistencyCalendar from '../components/ConsistencyCalendar';
+import InsightsPanel from '../components/InsightsPanel';
 import { formatAverage, formatLongDate, getGreeting } from '../constants';
 
 export default function Home({
@@ -11,6 +14,8 @@ export default function Home({
   todayDate,
   todayReports,
   allReadings,
+  careSettings,
+  activeGuidanceReading,
   onOpenQuickAdd,
   onEditReading,
   onDeleteReading,
@@ -21,6 +26,11 @@ export default function Home({
   const monthToDate = todayReports?.monthToDate;
   const monthly = todayReports?.monthly;
   const greeting = getGreeting();
+
+  const todayReadings = daily?.readings || [];
+  const latestToday =
+    activeGuidanceReading ||
+    (todayReadings.length > 0 ? todayReadings[todayReadings.length - 1] : null);
 
   const previousReadings = allReadings
     .filter((r) => r.date < todayDate)
@@ -40,6 +50,13 @@ export default function Home({
       {/* 2. Today's glucose summary */}
       <GlucoseSummary dailyReport={daily} />
 
+      {/* Actionable Low / Above-Target Guidance (when applicable) */}
+      <GuidancePanel
+        latestReading={latestToday}
+        careSettings={careSettings}
+        onOpenSettings={() => onNavigate('profile')}
+      />
+
       {/* 3. Quick add reading */}
       <section className="card quick-add-banner">
         <div>
@@ -55,15 +72,32 @@ export default function Home({
         </button>
       </section>
 
-      {/* 4. Today's reading timeline (4-slot progress tracker) */}
+      {/* 4. Today's reading timeline (encouraging 4-slot progress tracker) */}
       <ReadingProgress
-        readings={daily?.readings || []}
+        readings={todayReadings}
+        careSettings={careSettings}
         onQuickAddSlot={(slotKey) => onOpenQuickAdd(slotKey)}
         onEdit={onEditReading}
         onDelete={onDeleteReading}
       />
 
-      {/* 5. Weekly glucose chart & 6. Monthly report preview */}
+      {/* 5. Insights & Consistency Calendar */}
+      <div className="home-lower-grid">
+        <InsightsPanel
+          readings={allReadings}
+          todayReadings={todayReadings}
+          todayDate={todayDate}
+          careSettings={careSettings}
+          onOpenSettings={() => onNavigate('profile')}
+        />
+        <ConsistencyCalendar
+          readings={allReadings}
+          todayDate={todayDate}
+          weeklyGoalDays={careSettings?.weeklyGoalDays || 5}
+        />
+      </div>
+
+      {/* 6. Weekly glucose chart & Monthly report preview */}
       <div className="home-lower-grid">
         <WeeklyChart readings={allReadings} endDate={todayDate} />
 
@@ -74,7 +108,8 @@ export default function Home({
               <span className="date-pill">{monthly?.label || 'Previous month'}</span>
             </div>
             <p className="muted small">
-              Compare your previous full month and this month-to-date progress.
+              Compare your previous full month and this month-to-date progress for your
+              next care visit.
             </p>
 
             <div className="preview-metrics">
@@ -113,7 +148,7 @@ export default function Home({
         </section>
       </div>
 
-      {/* Recent previous-date readings with visible Edit / Delete options */}
+      {/* Recent previous-date readings with Edit / Delete options */}
       <section className="card">
         <div className="progress-header">
           <div>
@@ -152,6 +187,7 @@ export default function Home({
                 key={reading.id}
                 reading={reading}
                 showDate
+                careSettings={careSettings}
                 onEdit={onEditReading}
                 onDelete={onDeleteReading}
               />

@@ -1,8 +1,20 @@
 import React from 'react';
 import { SLOTS } from '../constants';
+import { getReadingStatus } from '../utils/guidance';
+
+function getEncouragingCopy(recordedCount) {
+  if (recordedCount === 0) {
+    return "Ready when you are. Start with your next scheduled reading whenever it's time.";
+  }
+  if (recordedCount < 4) {
+    return `You're building a healthy habit. You've recorded ${recordedCount} of your planned readings today—continue with your next scheduled check.`;
+  }
+  return 'All 4 planned readings recorded today. Great consistency—your daily summary is complete.';
+}
 
 export default function ReadingProgress({
   readings = [],
+  careSettings,
   onQuickAddSlot,
   onEdit,
   onDelete,
@@ -17,19 +29,27 @@ export default function ReadingProgress({
         <div>
           <h2>Today&apos;s progress</h2>
           <p className="muted small" style={{ marginBottom: 0 }}>
-            Track all 4 daily measurement slots.
+            {getEncouragingCopy(recordedCount)}
           </p>
         </div>
         <span className="progress-badge">{recordedCount} of 4 recorded</span>
       </div>
 
-      <div className="progress-track" role="progressbar" aria-valuenow={recordedCount} aria-valuemin={0} aria-valuemax={4}>
+      <div
+        className="progress-track"
+        role="progressbar"
+        aria-valuenow={recordedCount}
+        aria-valuemin={0}
+        aria-valuemax={4}
+      >
         <div className="progress-fill" style={{ width: `${percentage}%` }} />
       </div>
 
       <div className="slots-timeline">
         {SLOTS.map((slot) => {
           const entry = readingBySlot.get(slot.key);
+          const statusInfo = entry ? getReadingStatus(entry, careSettings) : null;
+
           return (
             <div
               key={slot.key}
@@ -38,7 +58,7 @@ export default function ReadingProgress({
               <div className="slot-meta">
                 <span className="slot-title">{slot.label}</span>
                 <span className={`slot-status ${entry ? 'recorded' : 'pending'}`}>
-                  {entry ? 'Recorded' : 'Pending'}
+                  {entry ? statusInfo.label : 'Planned check'}
                 </span>
               </div>
 

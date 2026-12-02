@@ -5,6 +5,7 @@ import {
   readingService,
 } from './services/readingService';
 import { getTodayLocalDate } from './constants';
+import { loadCareSettings, saveCareSettings } from './utils/guidance';
 import Landing from './pages/Landing';
 import AuthForm from './components/AuthForm';
 import ReadingForm from './components/ReadingForm';
@@ -17,20 +18,28 @@ import Profile from './pages/Profile';
 
 export default function App() {
   const [session, setSession] = useState(() => getStoredSession());
-  const [authView, setAuthView] = useState(null); // null -> Landing, 'login' | 'register' -> AuthForm
+  const [authView, setAuthView] = useState(null);
   const [activePage, setActivePage] = useState('home');
   const [todayDate] = useState(() => getTodayLocalDate());
   const [selectedReportDate, setSelectedReportDate] = useState(() => getTodayLocalDate());
 
+  const [careSettings, setCareSettings] = useState(() =>
+    loadCareSettings(getStoredSession()?.user?.id)
+  );
   const [todayReports, setTodayReports] = useState(null);
   const [reportData, setReportData] = useState(null);
   const [allReadings, setAllReadings] = useState([]);
+  const [activeGuidanceReading, setActiveGuidanceReading] = useState(null);
   const [loading, setLoading] = useState(false);
   const [pageError, setPageError] = useState('');
 
   const [quickAddSlot, setQuickAddSlot] = useState('morning');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingReading, setEditingReading] = useState(null);
+
+  useEffect(() => {
+    setCareSettings(loadCareSettings(session?.user?.id));
+  }, [session?.user?.id]);
 
   const handleLogout = useCallback(() => {
     clearSession();
@@ -39,6 +48,7 @@ export default function App() {
     setTodayReports(null);
     setReportData(null);
     setAllReadings([]);
+    setActiveGuidanceReading(null);
     setEditingReading(null);
     setModalOpen(false);
     setPageError('');
@@ -83,12 +93,16 @@ export default function App() {
   }, [session?.token, selectedReportDate, loadData]);
 
   async function handleSaveReading({ id, date, slot, value }) {
+    let savedReading;
     if (id) {
-      await readingService.updateReading(id, { date, slot, value });
+      const res = await readingService.updateReading(id, { date, slot, value });
+      savedReading = res.reading;
     } else {
-      await readingService.createReading({ date, slot, value });
+      const res = await readingService.createReading({ date, slot, value });
+      savedReading = res.reading;
     }
 
+    setActiveGuidanceReading(savedReading);
     setEditingReading(null);
     setModalOpen(false);
     setSelectedReportDate(date);
@@ -106,6 +120,9 @@ export default function App() {
       if (editingReading?.id === reading.id) {
         setEditingReading(null);
         setModalOpen(false);
+      }
+      if (activeGuidanceReading?.id === reading.id) {
+        setActiveGuidanceReading(null);
       }
       await loadData(selectedReportDate);
     } catch (err) {
@@ -125,6 +142,11 @@ export default function App() {
     } catch (err) {
       setPageError(err.message);
     }
+  }
+
+  function handleUpdateCareSettings(nextSettings) {
+    setCareSettings(nextSettings);
+    saveCareSettings(session?.user?.id, nextSettings);
   }
 
   function openQuickAdd(slotKey = 'morning') {
@@ -181,6 +203,8 @@ export default function App() {
           todayDate={todayDate}
           todayReports={todayReports}
           allReadings={allReadings}
+          careSettings={careSettings}
+          activeGuidanceReading={activeGuidanceReading}
           onOpenQuickAdd={openQuickAdd}
           onEditReading={openEditReading}
           onDeleteReading={handleDeleteReading}
@@ -210,6 +234,7 @@ export default function App() {
           onChangeDate={setSelectedReportDate}
           reports={reportData}
           loading={loading}
+          careSettings={careSettings}
           onEditReading={openEditReading}
           onDeleteReading={handleDeleteReading}
           onNavigate={handleNavigate}
@@ -220,6 +245,7 @@ export default function App() {
         <History
           user={session.user}
           readings={allReadings}
+          careSettings={careSettings}
           onEditReading={openEditReading}
           onDeleteReading={handleDeleteReading}
           onSelectReportDate={(date) => {
@@ -234,6 +260,8 @@ export default function App() {
         <Profile
           user={session.user}
           totalReadings={allReadings.length}
+          careSettings={careSettings}
+          onUpdateCareSettings={handleUpdateCareSettings}
           onLogout={handleLogout}
         />
       )}
