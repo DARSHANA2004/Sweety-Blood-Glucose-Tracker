@@ -1,94 +1,39 @@
 import React from 'react';
 
-const BENEFITS = [
-  {
-    title: 'Understand blood glucose patterns',
-    description:
-      'See how glucose levels change before and after meals, and identify recurring patterns over days and weeks.',
-  },
-  {
-    title: 'Understand the effect of meals',
-    description:
-      'Compare readings around breakfast, lunch, and dinner to understand how meals may affect glucose levels.',
-  },
-  {
-    title: 'Make doctor visits more productive',
-    description:
-      'Daily and monthly reports help you discuss your glucose history with your healthcare provider instead of relying on memory.',
-  },
-  {
-    title: 'Build a consistent monitoring habit',
-    description:
-      'Four clearly defined daily slots remind you when to record readings and help you follow your prescribed routine.',
-  },
-  {
-    title: 'Recognise recurring high or low readings',
-    description:
-      'Reports help you notice repeated high or low patterns that may need attention from your healthcare provider.',
-  },
-  {
-    title: 'Feel more confident in self-management',
-    description:
-      'Having organised records helps you understand your own data, spot missing checks, and participate actively in your care.',
-  },
-];
-
-const DAILY_SLOTS = [
-  {
-    title: 'Morning – Fasting',
-    description: 'Understand your glucose after a night without food.',
-  },
-  {
-    title: 'After breakfast',
-    description: 'See how your morning meal may affect your glucose.',
-  },
-  {
-    title: 'After lunch',
-    description: 'Compare your midday readings over time.',
-  },
-  {
-    title: 'After dinner',
-    description: 'Review evening glucose patterns with your daily report.',
-  },
-];
-
-const FAQS = [
-  {
-    q: 'Why does Sweety focus on 4 daily slots?',
-    a: 'Tracking Morning (fasting), After breakfast, After lunch, and After dinner keeps daily logging focused and structured around meals without overwhelming you.',
-  },
-  {
-    q: 'What if I miss one of my planned checks?',
-    a: 'There is no penalty or failure message. You can simply continue with your next scheduled reading and review your consistency over time.',
-  },
-  {
-    q: 'Are the glucose targets shown on Sweety right for everyone?',
-    a: 'The ranges shown (such as 80–130 mg/dL before meals and below 180 mg/dL after meals) are general adult diabetes reference targets. Your healthcare provider may set different personal targets for you.',
-  },
-  {
-    q: 'Can anyone else see my readings?',
-    a: 'No. Your readings are private to your signed-in account and are never shared unless you choose to export or discuss your reports with your doctor.',
-  },
-];
-
 export default function Landing({ onOpenAuth }) {
   return (
-    <div className="landing-shell">
+    <div className="landing-shell" id="top">
       <header className="landing-nav">
         <div className="landing-nav-inner">
-          <div className="landing-brand">
-            <span className="brand-dot" aria-hidden="true" />
+          <a href="#top" className="landing-brand" style={{ textDecoration: 'none' }}>
+            <span className="brand-drop-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 2.5C12 2.5 5.5 9.8 5.5 14.5C5.5 18.1 8.4 21 12 21C15.6 21 18.5 18.1 18.5 14.5C18.5 9.8 12 2.5 12 2.5Z"
+                  fill="#0B7A75"
+                />
+                <path
+                  d="M8.5 14.5H10.3L11.4 12.2L12.8 16.5L13.9 14.5H15.6"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
             <div>
               <span className="landing-brand-name">Sweety</span>
               <span className="landing-brand-tag">Your Blood Glucose Companion</span>
             </div>
-          </div>
+          </a>
 
-          <nav className="landing-links" aria-label="Page sections">
+          <nav className="landing-links" aria-label="Primary navigation">
+            <a href="#top" className="landing-link-active">
+              Home
+            </a>
             <a href="#features">Features</a>
             <a href="#benefits">Benefits</a>
-            <a href="#guidance">Guidance</a>
-            <a href="#faq">FAQ</a>
+            <a href="#about">About</a>
           </nav>
 
           <div className="landing-auth-actions">
@@ -110,272 +55,249 @@ export default function Landing({ onOpenAuth }) {
         </div>
       </header>
 
-      <main className="landing-main">
-        {/* Hero + Dashboard Preview */}
-        <section className="landing-hero card">
-          <div className="hero-content">
-            <span className="hero-badge">Daily Care • Every reading brings you closer to understanding your health</span>
-            <h1>Small checks. Better understanding. Healthier habits.</h1>
-            <p className="hero-subtitle">
-              Take control of your daily glucose tracking with a calm, structured companion
-              to record up to 4 readings a day, discover patterns, and share organized
-              reports with your healthcare provider.
-            </p>
-            <div className="button-row">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => onOpenAuth('register')}
-              >
-                Get started
-              </button>
-              <a href="#features" className="btn btn-soft">
-                Explore features
-              </a>
-            </div>
-          </div>
+      <main>
+        {/* Hero Band */}
+        <section className="hero-band">
+          <div className="hero-band-inner">
+            <div className="hero-content">
+              <h1>
+                Small checks. Better understanding.{' '}
+                <span className="hero-accent-italic">Healthier habits.</span>
+              </h1>
+              <p className="hero-subtitle">
+                Track your blood glucose, understand your daily patterns, and stay consistent
+                with your health routine.
+              </p>
 
-          <div className="hero-preview-card" aria-label="Sample dashboard preview">
-            <div className="preview-top-row">
-              <div>
-                <span className="preview-eyebrow">SAMPLE DASHBOARD PREVIEW</span>
-                <div className="preview-avg">
-                  <strong>124.0</strong> <span>mg/dL daily avg</span>
+              <div className="button-row" style={{ marginBottom: '1.15rem' }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => onOpenAuth('register')}
+                >
+                  Get Started →
+                </button>
+                <a href="#features" className="btn btn-secondary">
+                  Explore Features
+                </a>
+              </div>
+
+              <div className="hero-trust-row">
+                <span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="4" y="11" width="16" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                  </svg>
+                  Private &amp; Secure
+                </span>
+                <span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M4 20h16" />
+                    <path d="M7 16v-4" />
+                    <path d="M12 16V8" />
+                    <path d="M17 16V5" />
+                  </svg>
+                  Simple to Use
+                </span>
+                <span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M12 21s-7-4.5-9-9.2C1.4 8.1 4.1 4.5 7.7 4.5c2 0 3.5 1 4.3 2.3.8-1.3 2.3-2.3 4.3-2.3 3.6 0 6.3 3.6 4.7 7.3C19 16.5 12 21 12 21z" />
+                  </svg>
+                  Personal Health Tracker
+                </span>
+              </div>
+            </div>
+
+            {/* Visual Mockup (Meter + Phone Preview) */}
+            <div className="hero-visual" aria-label="Sweety mobile dashboard illustration">
+              <div className="floating-icon floating-heart" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 20s-6.5-4-8.5-8.5C2 8 4.4 5 7.6 5c1.8 0 3.3.9 4.4 2.2C13.1 5.9 14.6 5 16.4 5 19.6 5 22 8 20.5 11.5 18.5 16 12 20 12 20z"
+                    fill="#02C39A"
+                  />
+                  <path
+                    d="M7.5 11.5h2l1.2-2.2 1.5 4.2 1.2-2h2.1"
+                    stroke="#fff"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+
+              <div className="floating-icon floating-calendar" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B7A75" strokeWidth="2">
+                  <rect x="3" y="5" width="18" height="16" rx="3" />
+                  <path d="M3 10h18M8 3v4M16 3v4" />
+                  <path d="M9 15l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+
+              <div className="meter-card" aria-hidden="true">
+                <div className="meter-strip" />
+                <div className="meter-screen">
+                  <strong>124</strong>
+                  <span>mg/dL</span>
+                </div>
+                <div className="meter-drop" />
+              </div>
+
+              <div className="phone-mockup">
+                <div className="phone-header">
+                  <span className="phone-brand">
+                    <span className="brand-dot" />
+                    Sweety
+                  </span>
+                  <span className="phone-bell" aria-hidden="true">
+                    🔔
+                  </span>
+                </div>
+
+                <div className="phone-progress-block">
+                  <span className="muted" style={{ fontSize: '0.72rem' }}>
+                    Today&apos;s Progress
+                  </span>
+                  <strong>2 of 4 readings</strong>
+                  <div className="phone-bar">
+                    <div className="phone-bar-fill" />
+                  </div>
+                </div>
+
+                <div className="phone-avg-card">
+                  <span className="muted" style={{ fontSize: '0.7rem' }}>
+                    Daily Average
+                  </span>
+                  <div className="phone-avg-val">
+                    <strong>124.0</strong>
+                    <span>mg/dL</span>
+                  </div>
+                  <svg viewBox="0 0 180 42" className="phone-sparkline" aria-hidden="true">
+                    <path
+                      d="M8 32 L45 24 L85 28 L125 14 L168 18"
+                      fill="none"
+                      stroke="#00A896"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="8" cy="32" r="3" fill="#0B7A75" />
+                    <circle cx="45" cy="24" r="3" fill="#0B7A75" />
+                    <circle cx="85" cy="28" r="3" fill="#0B7A75" />
+                    <circle cx="125" cy="14" r="3" fill="#0B7A75" />
+                    <circle cx="168" cy="18" r="3" fill="#0B7A75" />
+                  </svg>
+                </div>
+
+                <div className="phone-tabs">
+                  <span>+ Track</span>
+                  <span>Reports</span>
+                  <span>Progress</span>
                 </div>
               </div>
-              <span className="progress-badge">2 of 4 recorded</span>
-            </div>
-
-            <div className="preview-habit-note">
-              You&apos;re building a healthy habit. Keep going at your next scheduled check.
-            </div>
-
-            <div className="hero-slot-grid">
-              <div className="hero-slot-item recorded">
-                <strong>Morning (fasting)</strong>
-                <span>104 mg/dL • Recorded</span>
-              </div>
-              <div className="hero-slot-item recorded">
-                <strong>After breakfast</strong>
-                <span>144 mg/dL • Recorded</span>
-              </div>
-              <div className="hero-slot-item">
-                <strong>After lunch</strong>
-                <span>Pending check</span>
-              </div>
-              <div className="hero-slot-item">
-                <strong>After dinner</strong>
-                <span>Pending check</span>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* Benefits Section */}
-        <section id="benefits" className="landing-section">
-          <div className="section-heading">
-            <h2>Why regular glucose tracking matters</h2>
-            <p className="muted">
-              Sweety helps turn daily numbers into meaningful awareness for you and your
-              care team.
-            </p>
-          </div>
+        <div className="landing-body">
+          {/* Your health, made easier */}
+          <section id="features" className="landing-section">
+            <div className="section-heading centered-heading">
+              <h2>Your health, made easier</h2>
+            </div>
 
-          <div className="info-grid">
-            {BENEFITS.map((item) => (
-              <article key={item.title} className="card info-card">
-                <h3>{item.title}</h3>
-                <p className="muted small">{item.description}</p>
+            <div className="four-feature-grid">
+              <article className="card feature-tile">
+                <div className="tile-icon tile-mint" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A75" strokeWidth="2">
+                    <rect x="5" y="3" width="14" height="18" rx="2" />
+                    <path d="M9 8h6M9 12h6M9 16h4" strokeLinecap="round" />
+                  </svg>
+                </div>
+                <h3>Simple Tracking</h3>
+                <p className="muted small">Record up to 4 readings a day.</p>
               </article>
-            ))}
-          </div>
 
-          <p className="reference-note">
-            Regular monitoring is most useful when it follows a healthcare provider&apos;s
-            recommended plan. More measurements are not automatically better for every
-            patient.
-          </p>
-        </section>
-
-        {/* Why track your glucose? (4 Daily Reading Slots) */}
-        <section id="features" className="landing-section">
-          <div className="section-heading">
-            <h2>Why track your glucose across 4 daily moments?</h2>
-            <p className="muted">
-              Each time slot tells a different part of your day so you can compare fasting
-              and post-meal patterns.
-            </p>
-          </div>
-
-          <div className="slots-info-grid">
-            {DAILY_SLOTS.map((slot) => (
-              <div key={slot.title} className="card slot-explain-card">
-                <span className="info-tag">Daily slot</span>
-                <h3>{slot.title}</h3>
-                <p className="muted small">{slot.description}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Your progress matters (Reports & Insights) */}
-        <section className="landing-section card progress-matters-card">
-          <div className="section-heading">
-            <span className="hero-badge" style={{ marginBottom: '0.35rem' }}>
-              Your progress matters
-            </span>
-            <h2>Every reading tells a story.</h2>
-            <p className="muted">
-              Your glucose numbers are more than measurements. They are information that
-              helps you understand daily patterns, recognise changes, and have more informed
-              conversations with your healthcare provider.
-            </p>
-          </div>
-
-          <div className="info-grid">
-            <div className="mini-feature-box">
-              <strong>Track your journey</strong>
-              <p className="muted small">
-                Keep your daily readings organised in one private logbook instead of
-                handwritten diaries.
-              </p>
-            </div>
-            <div className="mini-feature-box">
-              <strong>Understand your trends</strong>
-              <p className="muted small">
-                Compare Daily, Month-to-date, and Previous Month averages, highs, lows, and
-                7-day trends.
-              </p>
-            </div>
-            <div className="mini-feature-box">
-              <strong>Stay consistent</strong>
-              <p className="muted small">
-                Follow your weekly consistency calendar, personal goals, and gentle
-                multi-day pattern insights.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* High / Low Glucose Guidance */}
-        <section id="guidance" className="landing-section">
-          <div className="section-heading">
-            <h2>When your readings need attention</h2>
-            <p className="muted">
-              Sweety helps explain what a reading category means and reminds you when to
-              recheck or seek medical guidance—without diagnosing or changing medication.
-            </p>
-          </div>
-
-          <div className="card targets-table-card">
-            <h3 style={{ marginBottom: '0.65rem' }}>
-              General diabetes target reference (nonpregnant adults)
-            </h3>
-            <div className="targets-grid">
-              <div className="target-pill-box">
-                <span className="muted small">Before meals (fasting)</span>
-                <strong>80 – 130 mg/dL</strong>
-              </div>
-              <div className="target-pill-box">
-                <span className="muted small">1–2 hours after starting a meal</span>
-                <strong>Below 180 mg/dL</strong>
-              </div>
-              <div className="target-pill-box">
-                <span className="muted small">Low glucose threshold</span>
-                <strong>Below 70 mg/dL</strong>
-              </div>
-            </div>
-          </div>
-
-          <div className="info-grid">
-            <article className="card guidance-card guidance-low">
-              <span className="info-tag">Low</span>
-              <h3>Below 70 mg/dL</h3>
-              <p className="muted small">
-                Follow your low-glucose treatment plan (such as the 15–15 rule: 15g
-                fast-acting carbs, wait 15 minutes, and recheck).
-              </p>
-            </article>
-
-            <article className="card guidance-card guidance-target">
-              <span className="info-tag">In target</span>
-              <h3>Personal range</h3>
-              <p className="muted small">
-                Your reading is within your configured target range. Continue following your
-                care plan and regular checks.
-              </p>
-            </article>
-
-            <article className="card guidance-card guidance-high">
-              <span className="info-tag">High</span>
-              <h3>Above target</h3>
-              <p className="muted small">
-                One reading does not tell the whole story. Wash &amp; dry hands to recheck
-                if unexpected, review patterns, and follow your care plan.
-              </p>
-            </article>
-          </div>
-
-          <p className="reference-note">
-            These are general educational categories. Your personal glucose targets may
-            differ based on age, medication, pregnancy, and health conditions. Sweety does
-            not replace medical advice.
-          </p>
-        </section>
-
-        {/* FAQ */}
-        <section id="faq" className="landing-section">
-          <div className="section-heading">
-            <h2>Frequently asked questions</h2>
-          </div>
-
-          <div className="faq-grid">
-            {FAQS.map((item) => (
-              <article key={item.q} className="card faq-card">
-                <h3>{item.q}</h3>
-                <p className="muted small">{item.a}</p>
+              <article className="card feature-tile">
+                <div className="tile-icon tile-ice" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A75" strokeWidth="2">
+                    <path d="M4 18l5-5 4 3 7-8" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M16 8h4v4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+                <h3>Know Your Patterns</h3>
+                <p className="muted small">Understand changes in your glucose levels.</p>
               </article>
-            ))}
-          </div>
-        </section>
 
-        {/* Final CTA */}
-        <section className="card final-cta-card">
-          <div>
-            <h2>Start your glucose tracking journey</h2>
+              <article className="card feature-tile">
+                <div className="tile-icon tile-cream" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8C6D1F" strokeWidth="2">
+                    <path d="M7 3h7l5 5v13H7z" />
+                    <path d="M14 3v5h5M10 13h6M10 17h4" strokeLinecap="round" />
+                  </svg>
+                </div>
+                <h3>Daily &amp; Monthly Reports</h3>
+                <p className="muted small">
+                  Review your readings and share them with your healthcare provider.
+                </p>
+              </article>
+
+              <article className="card feature-tile">
+                <div className="tile-icon tile-mint" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A75" strokeWidth="2">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+                  </svg>
+                </div>
+                <h3>Build Healthy Habits</h3>
+                <p className="muted small">
+                  Stay consistent with gentle reminders and progress tracking.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          {/* Every reading matters */}
+          <section id="benefits" className="card every-reading-section">
+            <h2>Every reading matters</h2>
+            <div className="slot-pills-row">
+              <span>Morning</span>
+              <i aria-hidden="true">•</i>
+              <span>After breakfast</span>
+              <i aria-hidden="true">•</i>
+              <span>After lunch</span>
+              <i aria-hidden="true">•</i>
+              <span>After dinner</span>
+            </div>
             <p className="muted">
-              Sweety — Every reading brings you closer to understanding your health.
+              A simple routine to help you understand your glucose throughout the day.
             </p>
-          </div>
-          <div className="button-row">
+          </section>
+
+          {/* Track your journey with Sweety */}
+          <section id="about" className="card final-cta-centered">
+            <h2>Track your journey with Sweety</h2>
+            <p className="muted" style={{ marginBottom: '0.35rem' }}>
+              Your readings. Your progress. Your health.
+            </p>
+            <p style={{ fontWeight: 600, marginBottom: '1rem' }}>
+              Start your glucose tracking journey today.
+            </p>
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => onOpenAuth('register')}
             >
-              Sign up free
+              Create Free Account
             </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => onOpenAuth('login')}
-            >
-              Log in
-            </button>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
 
       <footer className="landing-footer">
-        <div className="landing-footer-inner">
-          <p className="muted small">
-            <strong>Educational Disclaimer:</strong> Sweety provides personal tracking and
-            general diabetes education only. It does not diagnose conditions, calculate
-            insulin doses, or replace advice from a qualified healthcare professional.
-          </p>
-          <p className="muted small">
-            <strong>Privacy:</strong> Your blood glucose entries are isolated to your
-            authenticated account and stored securely with hashed passwords.
+        <div className="landing-footer-inner" style={{ textAlign: 'center' }}>
+          <p className="muted small" style={{ fontStyle: 'italic' }}>
+            Sweety supports personal tracking and general education. It does not replace
+            medical advice.
           </p>
         </div>
       </footer>
