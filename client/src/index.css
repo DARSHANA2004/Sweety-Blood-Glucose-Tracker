@@ -252,23 +252,28 @@ select:focus {
 
 /* Public Landing Page */
 .landing-shell {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+}
+
+@media (min-width: 981px) and (min-height: 580px) {
+  .landing-shell {
+    height: 100dvh;
+    overflow: hidden;
+  }
 }
 
 .landing-nav {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 30;
+  flex-shrink: 0;
 }
 
 .landing-nav-inner {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0.9rem 1.5rem;
+  padding: 0.65rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -282,13 +287,13 @@ select:focus {
 }
 
 .landing-brand-name {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--text);
 }
 
 .landing-brand-tag {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--muted);
   padding-left: 0.45rem;
   border-left: 1px solid var(--border);
@@ -297,61 +302,64 @@ select:focus {
 .landing-auth-actions {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
 }
 
 .landing-main {
   max-width: 1120px;
   width: 100%;
   margin: 0 auto;
-  padding: 2rem 1.5rem 3rem;
+  padding: 1rem 1.5rem;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 2.25rem;
+  justify-content: space-evenly;
+  gap: 0.9rem;
 }
 
 .landing-hero {
   display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  gap: 1.75rem;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.25rem;
   align-items: center;
-  padding: 2rem;
+  padding: 1.25rem 1.5rem;
   background: linear-gradient(135deg, #FFFFFF 0%, #E9F9FA 100%);
 }
 
 .hero-badge {
   display: inline-block;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--primary);
   background: var(--primary-soft);
   border: 1px solid var(--primary-border);
-  padding: 0.25rem 0.7rem;
+  padding: 0.2rem 0.65rem;
   border-radius: 999px;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.5rem;
 }
 
 .hero-content h1 {
-  font-size: 2rem;
-  line-height: 1.2;
+  font-size: 1.65rem;
+  line-height: 1.18;
   letter-spacing: -0.02em;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.45rem;
 }
 
 .hero-subtitle {
   color: var(--muted);
-  font-size: 1rem;
-  margin-bottom: 1.35rem;
-  max-width: 56ch;
+  font-size: 0.92rem;
+  margin-bottom: 0.9rem;
+  max-width: 54ch;
 }
 
 .hero-highlight-box {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 1.25rem;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
 }
 
 .hero-stat-pill {
@@ -359,63 +367,74 @@ select:focus {
   background: var(--cream-soft);
   border: 1px solid var(--cream-border);
   color: var(--text);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  padding: 0.2rem 0.65rem;
+  padding: 0.16rem 0.6rem;
   border-radius: 999px;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.55rem;
 }
 
-.hero-slot-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.hero-slot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.hero-slot-item {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-}
-
-.hero-slot-list li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.5rem 0.75rem;
+  padding: 0.42rem 0.6rem;
   background: var(--bg);
-  border-radius: 9px;
-  font-size: 0.88rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
 }
 
-.hero-slot-list li span {
+.hero-slot-item span {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.74rem;
 }
 
 .landing-section {
   display: flex;
   flex-direction: column;
+  gap: 0.65rem;
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .section-heading h2 {
-  font-size: 1.35rem;
-  margin-bottom: 0.3rem;
+  font-size: 1.15rem;
+  margin-bottom: 0;
 }
 
 .section-heading p {
   margin-bottom: 0;
-  max-width: 72ch;
 }
 
 .info-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+  gap: 0.9rem;
+}
+
+.info-card {
+  padding: 0.95rem 1.1rem;
 }
 
 .info-card h3 {
-  font-size: 1.2rem;
-  margin: 0.45rem 0 0.4rem;
+  font-size: 1.08rem;
+  margin: 0.35rem 0 0.25rem;
   color: var(--primary);
+}
+
+.info-card p {
+  margin-bottom: 0;
 }
 
 .info-card-cream {
@@ -425,20 +444,20 @@ select:focus {
 
 .info-tag {
   display: inline-block;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--text);
   background: var(--subtle-bg);
-  padding: 0.2rem 0.6rem;
+  padding: 0.16rem 0.55rem;
   border-radius: 999px;
 }
 
 .reference-note {
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   color: var(--muted);
   background: var(--surface);
   border-left: 3px solid var(--accent);
-  padding: 0.7rem 0.95rem;
+  padding: 0.48rem 0.8rem;
   border-radius: 8px;
   margin: 0;
 }

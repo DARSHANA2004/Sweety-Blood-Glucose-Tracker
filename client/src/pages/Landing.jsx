@@ -14,14 +14,14 @@ export default function Landing({ onOpenAuth }) {
           <div className="landing-auth-actions">
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-secondary btn-small"
               onClick={() => onOpenAuth('login')}
             >
               Log in
             </button>
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary btn-small"
               onClick={() => onOpenAuth('register')}
             >
               Sign up
@@ -36,9 +36,8 @@ export default function Landing({ onOpenAuth }) {
             <span className="hero-badge">Daily Diabetes Care Companion</span>
             <h1>Understand your blood glucose, one day at a time.</h1>
             <p className="hero-subtitle">
-              Sweety helps you log up to 4 blood glucose readings each day—fasting and
-              after meals—and turn them into clear daily, month-to-date, and monthly
-              reports.
+              Log up to 4 readings daily (mg/dL)—fasting and after meals—and review clear
+              daily, month-to-date, and monthly reports.
             </p>
             <div className="button-row">
               <button
@@ -60,34 +59,33 @@ export default function Landing({ onOpenAuth }) {
 
           <div className="hero-highlight-box">
             <div className="hero-stat-pill">4 daily slots</div>
-            <ul className="hero-slot-list">
-              <li>
+            <div className="hero-slot-grid">
+              <div className="hero-slot-item">
                 <strong>Morning (fasting)</strong>
                 <span>Before breakfast</span>
-              </li>
-              <li>
+              </div>
+              <div className="hero-slot-item">
                 <strong>After breakfast</strong>
                 <span>Post-morning meal</span>
-              </li>
-              <li>
+              </div>
+              <div className="hero-slot-item">
                 <strong>After lunch</strong>
                 <span>Midday check</span>
-              </li>
-              <li>
+              </div>
+              <div className="hero-slot-item">
                 <strong>After dinner</strong>
                 <span>Evening check</span>
-              </li>
-            </ul>
+              </div>
+            </div>
           </div>
         </section>
 
         <section className="landing-section">
           <div className="section-heading">
             <h2>Understanding Blood Glucose Levels</h2>
-            <p className="muted">
-              Blood glucose (measured in <strong>mg/dL</strong>) shows how much sugar is in
-              your bloodstream at a given time. Checking consistently around meals helps you
-              and your doctor see daily patterns.
+            <p className="muted small">
+              Blood glucose (<strong>mg/dL</strong>) measures sugar in your bloodstream;
+              tracking around meals reveals daily patterns.
             </p>
           </div>
 
@@ -96,65 +94,31 @@ export default function Landing({ onOpenAuth }) {
               <span className="info-tag">Morning (fasting)</span>
               <h3>70 – 99 mg/dL</h3>
               <p className="muted small">
-                Typical general reference for an adult fasting blood glucose check taken
-                after at least 8 hours with no food.
+                Typical general adult reference after at least 8 hours with no food.
               </p>
             </article>
 
             <article className="card info-card">
-              <span className="info-tag">After meals (2 hours)</span>
+              <span className="info-tag">After meals (2 hrs)</span>
               <h3>Under 140 mg/dL</h3>
               <p className="muted small">
-                Typical general reference for post-meal readings such as After breakfast,
-                After lunch, and After dinner.
+                Typical general adult reference after breakfast, lunch, or dinner.
               </p>
             </article>
 
             <article className="card info-card info-card-cream">
-              <span className="info-tag">Why track 4 slots?</span>
-              <h3>Spot daily patterns</h3>
+              <span className="info-tag">Sweety Reports</span>
+              <h3>Daily &amp; Monthly</h3>
               <p className="muted small">
-                Comparing fasting levels against post-meal values highlights how meals,
-                activity, and medication shape your day.
+                Track 4 daily slots, 7-day trends, and highest, lowest &amp; average values.
               </p>
             </article>
           </div>
 
           <p className="reference-note">
-            Note: These numbers are general educational reference values only—not medical
-            advice. Individual glucose targets vary; always follow the target range
-            recommended by your healthcare provider.
+            Note: General educational reference only—not medical advice. Always follow the
+            personal target range set by your healthcare provider.
           </p>
-        </section>
-
-        <section className="landing-section">
-          <div className="section-heading">
-            <h2>What you get inside your Sweety dashboard</h2>
-          </div>
-
-          <div className="info-grid">
-            <div className="card">
-              <h3>Daily Progress Tracker</h3>
-              <p className="muted small">
-                See which of your 4 daily reading slots are recorded or pending, and edit or
-                update entries anytime.
-              </p>
-            </div>
-            <div className="card">
-              <h3>Daily &amp; Monthly Reports</h3>
-              <p className="muted small">
-                Review highest, lowest, average (rounded to 1 decimal), and reading counts
-                for today, month-to-date, and the previous month.
-              </p>
-            </div>
-            <div className="card">
-              <h3>7-Day Trend &amp; History</h3>
-              <p className="muted small">
-                Visualize your 7-day average curve and filter your complete reading history
-                by date or meal slot.
-              </p>
-            </div>
-          </div>
         </section>
       </main>
     </div>
