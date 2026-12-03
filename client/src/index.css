@@ -1,26 +1,33 @@
 :root {
-  /* Turquoise Harmony + Silent Waters palette (minimizing blue) */
-  --primary: #0B7A75;
-  --primary-hover: #07635F;
-  --accent: #00A896;
-  --accent-bright: #02C39A;
-  --primary-soft: #E2FAFC;
-  --primary-border: #A9D8DC;
-  --cream-soft: #FAFBE6;
-  --cream-border: #E5E8AF;
-  --bg: #F3F8F8;
+  /* Silent Waters — a cool blue-gray ramp, light to dark:
+       #E9F1F2  #CFE1E4  #B0C8CE  #7A949B  #4A5D64  #1E2629
+     Brand and interactive tokens draw from the darker steps; success/error stay
+     red/green and low-glucose guidance keeps its amber, because those carry
+     status rather than brand. */
+  --primary: #31464D;
+  --primary-hover: #1E2629;
+  --accent: #4A5D64;
+  --accent-bright: #7A949B;
+  --primary-soft: #E9F1F2;
+  --primary-border: #C3D9DD;
+  --tint-soft: #DEECEE;
+  --tint-border: #C3D9DD;
+  --warn-soft: #FFF8E6;
+  --warn-border: #EFDCA8;
+  --warn: #B78103;
+  --bg: #F1F7F8;
   --surface: #FFFFFF;
-  --border: #D5E5E7;
-  --text: #222E32;
-  --muted: #516066;
-  --subtle-bg: #EBF4F5;
+  --border: #CBDEE1;
+  --text: #1E2629;
+  --muted: #5A6D74;
+  --subtle-bg: #DCE9EB;
   --error: #B91C1C;
   --error-soft: #FEF2F2;
   --error-border: #FECACA;
   --success: #0B6B56;
   --success-soft: #E6F8F3;
   --success-border: #A8E5D4;
-  --shadow: 0 4px 20px rgba(34, 46, 50, 0.05);
+  --shadow: 0 4px 20px rgba(30, 38, 41, 0.06);
   --radius: 14px;
   --radius-sm: 10px;
 }
@@ -115,7 +122,7 @@ input:focus,
 select:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(11, 122, 117, 0.15);
+  box-shadow: 0 0 0 3px rgba(49, 70, 77, 0.20);
 }
 
 .checkbox-row {
@@ -194,7 +201,7 @@ select:focus {
 }
 
 .btn-soft:hover:not(:disabled) {
-  background: #D2F4F7;
+  background: #DEECEE;
 }
 
 .btn-secondary {
@@ -345,7 +352,7 @@ select:focus {
 
 /* Hero Band */
 .hero-band {
-  background: linear-gradient(135deg, #F6FCFC 0%, #E2FAFC 65%, #EDF9F8 100%);
+  background: linear-gradient(135deg, #F7FBFC 0%, #E9F1F2 65%, #EDF6F7 100%);
   border-bottom: 1px solid var(--border);
   padding: 2.5rem 0;
 }
@@ -432,14 +439,14 @@ select:focus {
 
 .meter-card {
   width: 96px;
-  background: #086972;
+  background: #31464D;
   border-radius: 22px;
   padding: 0.9rem 0.65rem 0.85rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.55rem;
-  box-shadow: 0 12px 28px rgba(8, 105, 114, 0.22);
+  box-shadow: 0 12px 28px rgba(30, 38, 41, 0.25);
   position: relative;
 }
 
@@ -454,7 +461,7 @@ select:focus {
 
 .meter-screen {
   width: 100%;
-  background: #E2FAFC;
+  background: #E9F1F2;
   border-radius: 12px;
   padding: 0.6rem 0.4rem;
   text-align: center;
@@ -485,10 +492,10 @@ select:focus {
 .phone-mockup {
   width: 245px;
   background: #FFFFFF;
-  border: 4px solid #086972;
+  border: 4px solid #31464D;
   border-radius: 24px;
   padding: 0.95rem;
-  box-shadow: 0 16px 36px rgba(34, 46, 50, 0.12);
+  box-shadow: 0 16px 36px rgba(30, 38, 41, 0.14);
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
@@ -510,6 +517,8 @@ select:focus {
 
 .phone-bell {
   font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
 }
 
 .phone-progress-block {
@@ -628,21 +637,21 @@ select:focus {
 }
 
 .tile-mint {
-  background: #E2FAFC;
+  background: #E9F1F2;
 }
 
 .tile-ice {
-  background: #EBF4F5;
+  background: #DCE9EB;
 }
 
 .tile-cream {
-  background: #FAFBE6;
+  background: #CFE1E4;
 }
 
 .every-reading-section {
   text-align: center;
   padding: 1.85rem 1.5rem;
-  background: linear-gradient(135deg, #FFFFFF 0%, #F3F8F8 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #F1F7F8 100%);
 }
 
 .every-reading-section h2 {
@@ -680,7 +689,7 @@ select:focus {
 .final-cta-centered {
   text-align: center;
   padding: 2rem 1.5rem;
-  background: linear-gradient(135deg, var(--primary-soft) 0%, var(--cream-soft) 100%);
+  background: linear-gradient(135deg, var(--primary-soft) 0%, var(--tint-soft) 100%);
   border-color: var(--primary-border);
 }
 
@@ -747,7 +756,7 @@ select:focus {
 }
 
 .progress-matters-card {
-  background: linear-gradient(135deg, #FFFFFF 0%, var(--cream-soft) 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, var(--tint-soft) 100%);
 }
 
 .mini-feature-box {
@@ -798,9 +807,9 @@ select:focus {
 
 .guidance-card.guidance-low,
 .guidance-panel.guidance-low {
-  background: var(--cream-soft);
-  border-color: var(--cream-border);
-  border-top: 3px solid #B78103;
+  background: var(--warn-soft);
+  border-color: var(--warn-border);
+  border-top: 3px solid var(--warn);
 }
 
 .guidance-card.guidance-target {
@@ -835,7 +844,7 @@ select:focus {
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  background: linear-gradient(135deg, var(--primary-soft) 0%, var(--cream-soft) 100%);
+  background: linear-gradient(135deg, var(--primary-soft) 0%, var(--tint-soft) 100%);
   border-color: var(--primary-border);
 }
 
@@ -947,7 +956,7 @@ select:focus {
 .tab-btn.active {
   background: #fff;
   color: var(--text);
-  box-shadow: 0 1px 4px rgba(34, 46, 50, 0.08);
+  box-shadow: 0 1px 4px rgba(30, 38, 41, 0.10);
 }
 
 /* Dashboard Layout */
@@ -1150,7 +1159,7 @@ select:focus {
 }
 
 .summary-card-featured {
-  background: linear-gradient(135deg, #086972 0%, #00A896 100%);
+  background: linear-gradient(135deg, #31464D 0%, #4A5D64 100%);
   color: #FFFFFF;
   border-color: transparent;
 }
@@ -1197,8 +1206,8 @@ select:focus {
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  background: var(--cream-soft);
-  border: 1px solid var(--cream-border);
+  background: var(--tint-soft);
+  border: 1px solid var(--tint-border);
 }
 
 .quick-add-banner h2 {
@@ -1256,7 +1265,7 @@ select:focus {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm, 10px);
   padding: 0.5rem 0.7rem;
-  box-shadow: 0 8px 20px rgba(11, 34, 41, 0.12);
+  box-shadow: 0 8px 20px rgba(30, 38, 41, 0.16);
 }
 
 .chart-tooltip-when {
@@ -1308,7 +1317,7 @@ select:focus {
 
 .slot-card.recorded {
   border-color: var(--primary-border);
-  background: #F7FDFD;
+  background: #F7FBFC;
 }
 
 .slot-card.pending {
@@ -1529,7 +1538,7 @@ select:focus {
 
 .slot-option-btn:hover {
   border-color: var(--primary-border);
-  background: #F7FDFD;
+  background: #F7FBFC;
 }
 
 .slot-option-btn.selected {
@@ -1567,7 +1576,7 @@ select:focus {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(34, 46, 50, 0.42);
+  background: rgba(30, 38, 41, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;

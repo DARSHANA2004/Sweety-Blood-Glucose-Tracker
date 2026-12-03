@@ -23,7 +23,7 @@ export default function Landing({ onOpenAuth }) {
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                   <path
                     d="M12 2.5C12 2.5 5.5 9.8 5.5 14.5C5.5 18.1 8.4 21 12 21C15.6 21 18.5 18.1 18.5 14.5C18.5 9.8 12 2.5 12 2.5Z"
-                    fill="#0B7A75"
+                    fill="#31464D"
                   />
                   <path
                     d="M8.5 14.5H10.3L11.4 12.2L12.8 16.5L13.9 14.5H15.6"
@@ -136,7 +136,7 @@ export default function Landing({ onOpenAuth }) {
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
                   <path
                     d="M12 20s-6.5-4-8.5-8.5C2 8 4.4 5 7.6 5c1.8 0 3.3.9 4.4 2.2C13.1 5.9 14.6 5 16.4 5 19.6 5 22 8 20.5 11.5 18.5 16 12 20 12 20z"
-                    fill="#02C39A"
+                    fill="#7A949B"
                   />
                   <path
                     d="M7.5 11.5h2l1.2-2.2 1.5 4.2 1.2-2h2.1"
@@ -149,7 +149,7 @@ export default function Landing({ onOpenAuth }) {
               </div>
 
               <div className="floating-icon floating-calendar" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B7A75" strokeWidth="2">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#31464D" strokeWidth="2">
                   <rect x="3" y="5" width="18" height="16" rx="3" />
                   <path d="M3 10h18M8 3v4M16 3v4" />
                   <path d="M9 15l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
@@ -172,7 +172,19 @@ export default function Landing({ onOpenAuth }) {
                     Sweety
                   </span>
                   <span className="phone-bell" aria-hidden="true">
-                    🔔
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#5A6D74"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
                   </span>
                 </div>
 
@@ -198,15 +210,15 @@ export default function Landing({ onOpenAuth }) {
                     <path
                       d="M8 32 L45 24 L85 28 L125 14 L168 18"
                       fill="none"
-                      stroke="#00A896"
+                      stroke="#4A5D64"
                       strokeWidth="2.5"
                       strokeLinecap="round"
                     />
-                    <circle cx="8" cy="32" r="3" fill="#0B7A75" />
-                    <circle cx="45" cy="24" r="3" fill="#0B7A75" />
-                    <circle cx="85" cy="28" r="3" fill="#0B7A75" />
-                    <circle cx="125" cy="14" r="3" fill="#0B7A75" />
-                    <circle cx="168" cy="18" r="3" fill="#0B7A75" />
+                    <circle cx="8" cy="32" r="3" fill="#31464D" />
+                    <circle cx="45" cy="24" r="3" fill="#31464D" />
+                    <circle cx="85" cy="28" r="3" fill="#31464D" />
+                    <circle cx="125" cy="14" r="3" fill="#31464D" />
+                    <circle cx="168" cy="18" r="3" fill="#31464D" />
                   </svg>
                 </div>
 
@@ -230,7 +242,7 @@ export default function Landing({ onOpenAuth }) {
             <div className="four-feature-grid">
               <article className="card feature-tile">
                 <div className="tile-icon tile-mint" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A75" strokeWidth="2">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#31464D" strokeWidth="2">
                     <rect x="5" y="3" width="14" height="18" rx="2" />
                     <path d="M9 8h6M9 12h6M9 16h4" strokeLinecap="round" />
                   </svg>
@@ -241,7 +253,7 @@ export default function Landing({ onOpenAuth }) {
 
               <article className="card feature-tile">
                 <div className="tile-icon tile-ice" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A75" strokeWidth="2">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#31464D" strokeWidth="2">
                     <path d="M4 18l5-5 4 3 7-8" strokeLinecap="round" strokeLinejoin="round" />
                     <path d="M16 8h4v4" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -252,7 +264,7 @@ export default function Landing({ onOpenAuth }) {
 
               <article className="card feature-tile">
                 <div className="tile-icon tile-cream" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8C6D1F" strokeWidth="2">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A5D64" strokeWidth="2">
                     <path d="M7 3h7l5 5v13H7z" />
                     <path d="M14 3v5h5M10 13h6M10 17h4" strokeLinecap="round" />
                   </svg>
@@ -265,7 +277,7 @@ export default function Landing({ onOpenAuth }) {
 
               <article className="card feature-tile">
                 <div className="tile-icon tile-mint" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A75" strokeWidth="2">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#31464D" strokeWidth="2">
                     <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
                     <path d="M13.7 21a2 2 0 0 1-3.4 0" />
                   </svg>

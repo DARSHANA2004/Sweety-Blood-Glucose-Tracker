@@ -77,7 +77,7 @@ export default function WeeklyChart({ readings = [], endDate }) {
                 y1={y}
                 x2={width - padRight}
                 y2={y}
-                stroke="#D5E5E7"
+                stroke="#CBDEE1"
                 strokeDasharray="4 4"
               />
               <text
@@ -85,7 +85,7 @@ export default function WeeklyChart({ readings = [], endDate }) {
                 y={y + 4}
                 textAnchor="end"
                 fontSize="11"
-                fill="#516066"
+                fill="#5A6D74"
               >
                 {tick}
               </text>
@@ -97,7 +97,7 @@ export default function WeeklyChart({ readings = [], endDate }) {
           <path
             d={pathD}
             fill="none"
-            stroke="#0B7A75"
+            stroke="#31464D"
             strokeWidth="2.8"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -113,7 +113,7 @@ export default function WeeklyChart({ readings = [], endDate }) {
                   cy={pt.y}
                   r="5"
                   fill="#FFFFFF"
-                  stroke="#00A896"
+                  stroke="#4A5D64"
                   strokeWidth="2.5"
                 />
                 <text
@@ -122,7 +122,7 @@ export default function WeeklyChart({ readings = [], endDate }) {
                   textAnchor="middle"
                   fontSize="11"
                   fontWeight="600"
-                  fill="#222E32"
+                  fill="#1E2629"
                 >
                   {pt.average.toFixed(1)}
                 </text>
@@ -133,7 +133,7 @@ export default function WeeklyChart({ readings = [], endDate }) {
               y={height - 12}
               textAnchor="middle"
               fontSize="11"
-              fill="#516066"
+              fill="#5A6D74"
             >
               {pt.shortLabel} {pt.dayNum}
             </text>
