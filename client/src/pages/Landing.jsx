@@ -4,7 +4,6 @@ const LANDING_LINKS = [
   { id: 'top', label: 'Home' },
   { id: 'features', label: 'Features' },
   { id: 'benefits', label: 'Benefits' },
-  { id: 'about', label: 'About' },
 ];
 
 export default function Landing({ onOpenAuth }) {

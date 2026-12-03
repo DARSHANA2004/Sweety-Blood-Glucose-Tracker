@@ -685,6 +685,12 @@ select:focus {
   scroll-margin-top: 76px;
 }
 
+/* Anchor targets that are plain cards still need to clear the sticky navbar. */
+.every-reading-section,
+.final-cta-centered {
+  scroll-margin-top: 76px;
+}
+
 .section-heading {
   display: flex;
   flex-direction: column;
