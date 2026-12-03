@@ -318,6 +318,7 @@ select:focus {
 
 .landing-links a:hover {
   color: var(--primary);
+  background: var(--primary-soft);
 }
 
 .landing-links a.landing-link-active {
@@ -336,12 +337,13 @@ select:focus {
 .hero-band {
   background: linear-gradient(135deg, #F6FCFC 0%, #E2FAFC 65%, #EDF9F8 100%);
   border-bottom: 1px solid var(--border);
-  padding: 2.5rem 1.5rem;
+  padding: 2.5rem 0;
 }
 
 .hero-band-inner {
   max-width: 1120px;
   margin: 0 auto;
+  padding: 0 1.5rem;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 2rem;
@@ -832,12 +834,13 @@ select:focus {
 .landing-footer {
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding: 1.25rem 1.5rem;
+  padding: 1.25rem 0;
 }
 
 .landing-footer-inner {
   max-width: 1120px;
   margin: 0 auto;
+  padding: 0 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;

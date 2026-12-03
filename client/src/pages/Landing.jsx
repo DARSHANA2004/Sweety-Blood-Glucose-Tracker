@@ -1,6 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
+
+const LANDING_LINKS = [
+  { id: 'top', label: 'Home' },
+  { id: 'features', label: 'Features' },
+  { id: 'benefits', label: 'Benefits' },
+  { id: 'about', label: 'About' },
+];
 
 export default function Landing({ onOpenAuth }) {
+  // Start on the section named in the URL (e.g. /#features) so deep links match.
+  const [activeLink, setActiveLink] = useState(() => {
+    const hash = typeof window === 'undefined' ? '' : window.location.hash.replace('#', '');
+    return LANDING_LINKS.some((link) => link.id === hash) ? hash : 'top';
+  });
+
   return (
     <div className="landing-shell" id="top">
       <header className="landing-nav">
@@ -28,12 +41,20 @@ export default function Landing({ onOpenAuth }) {
           </a>
 
           <nav className="landing-links" aria-label="Primary navigation">
-            <a href="#top" className="landing-link-active">
-              Home
-            </a>
-            <a href="#features">Features</a>
-            <a href="#benefits">Benefits</a>
-            <a href="#about">About</a>
+            {LANDING_LINKS.map((link) => {
+              const isActive = activeLink === link.id;
+              return (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  className={isActive ? 'landing-link-active' : undefined}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => setActiveLink(link.id)}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="landing-auth-actions">
