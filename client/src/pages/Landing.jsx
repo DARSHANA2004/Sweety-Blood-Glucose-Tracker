@@ -17,44 +17,46 @@ export default function Landing({ onOpenAuth }) {
     <div className="landing-shell" id="top">
       <header className="landing-nav">
         <div className="landing-nav-inner">
-          <a href="#top" className="landing-brand" style={{ textDecoration: 'none' }}>
-            <span className="brand-drop-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M12 2.5C12 2.5 5.5 9.8 5.5 14.5C5.5 18.1 8.4 21 12 21C15.6 21 18.5 18.1 18.5 14.5C18.5 9.8 12 2.5 12 2.5Z"
-                  fill="#0B7A75"
-                />
-                <path
-                  d="M8.5 14.5H10.3L11.4 12.2L12.8 16.5L13.9 14.5H15.6"
-                  stroke="#FFFFFF"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <div>
-              <span className="landing-brand-name">Sweety</span>
-              <span className="landing-brand-tag">Your Blood Glucose Companion</span>
-            </div>
-          </a>
+          <div className="landing-nav-left">
+            <a href="#top" className="landing-brand" style={{ textDecoration: 'none' }}>
+              <span className="brand-drop-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 2.5C12 2.5 5.5 9.8 5.5 14.5C5.5 18.1 8.4 21 12 21C15.6 21 18.5 18.1 18.5 14.5C18.5 9.8 12 2.5 12 2.5Z"
+                    fill="#0B7A75"
+                  />
+                  <path
+                    d="M8.5 14.5H10.3L11.4 12.2L12.8 16.5L13.9 14.5H15.6"
+                    stroke="#FFFFFF"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <div className="landing-brand-text">
+                <span className="landing-brand-name">Sweety</span>
+                <span className="landing-brand-tag">Your Blood Glucose Companion</span>
+              </div>
+            </a>
 
-          <nav className="landing-links" aria-label="Primary navigation">
-            {LANDING_LINKS.map((link) => {
-              const isActive = activeLink === link.id;
-              return (
-                <a
-                  key={link.id}
-                  href={`#${link.id}`}
-                  className={isActive ? 'landing-link-active' : undefined}
-                  aria-current={isActive ? 'page' : undefined}
-                  onClick={() => setActiveLink(link.id)}
-                >
-                  {link.label}
-                </a>
-              );
-            })}
-          </nav>
+            <nav className="landing-links" aria-label="Primary navigation">
+              {LANDING_LINKS.map((link) => {
+                const isActive = activeLink === link.id;
+                return (
+                  <a
+                    key={link.id}
+                    href={`#${link.id}`}
+                    className={isActive ? 'landing-link-active' : undefined}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => setActiveLink(link.id)}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
+            </nav>
+          </div>
 
           <div className="landing-auth-actions">
             <button
