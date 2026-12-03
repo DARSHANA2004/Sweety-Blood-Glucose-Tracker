@@ -1,7 +1,11 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import Header from '../components/Header';
 import ReadingCard from '../components/ReadingCard';
 import { formatAverage, getTodayLocalDate } from '../constants';
+
+// Recharts is ~430 kB, so it is only pulled in when Reports is actually opened
+// rather than sitting in the bundle every visitor downloads up front.
+const MonthTrendChart = lazy(() => import('../components/MonthTrendChart'));
 
 function ReportSummaryCard({ title, report, emptyMessage }) {
   const hasData = report && report.count > 0;
@@ -46,6 +50,7 @@ export default function Reports({
   selectedDate,
   onChangeDate,
   reports,
+  readings,
   loading,
   careSettings,
   onEditReading,
@@ -108,6 +113,20 @@ export default function Reports({
               emptyMessage="No readings recorded during the previous month."
             />
           </div>
+
+          <Suspense
+            fallback={
+              <div className="card">
+                <p className="muted">Loading chart...</p>
+              </div>
+            }
+          >
+            <MonthTrendChart
+              readings={readings}
+              selectedDate={selectedDate}
+              careSettings={careSettings}
+            />
+          </Suspense>
 
           <section className="card">
             <div className="progress-header">

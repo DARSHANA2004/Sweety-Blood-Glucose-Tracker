@@ -6,9 +6,10 @@ Sweety is a full-stack web application where a diabetes patient can sign up, log
 
 - **Backend:** Node.js + Express (`server/`)
 - **Database:** PostgreSQL (`pg`, SQL schema in `server/src/db/schema.sql`)
-- **Frontend:** React + Vite (`client/`)
+- **Frontend:** React + Vite (`client/`), `Recharts` line chart for the monthly trend
 - **Auth & Security:** `bcrypt` password hashing + JWT Bearer authentication
-- **Tests:** Node's built-in test runner (`node --test`), `supertest`, and `pg-mem`
+- **Tests:** server — Node's built-in test runner (`node --test`), `supertest`, `pg-mem`;
+  UI — `Vitest` + React Testing Library (`jsdom`)
 
 ## Quick Start
 
@@ -154,8 +155,16 @@ Open `http://localhost:5173` in your browser.
 ### 5. Run tests
 
 ```bash
-npm test
+npm test                      # API tests + UI tests
+npm --prefix server test      # API / integration tests only
+npm --prefix client test      # React Testing Library tests only
+npm --prefix client run test:watch  # re-run UI tests on save
 ```
+
+The API suite covers auth, per-user isolation, all five validation rules, CRUD and the
+three reports. The UI suite renders `ReadingForm` and exercises its five validation
+messages, the four time slots, the submit/saving states and edit mode, plus the month
+chart's data pipeline and the `Reports` page wiring.
 
 ## Features & Validation Rules
 
@@ -215,6 +224,22 @@ Given a selected date (e.g., `15 Oct 2026`):
 - **Monthly (Previous)** (`1 Sep – 30 Sep 2026`): highest, lowest, average (1 decimal), and count for the full previous calendar month.
 - Friendly empty states are displayed when a period has no readings.
 
+### Month trend chart (bonus)
+
+The Reports page renders a **Recharts line chart** of every reading in the month of the
+selected date, so a patient can see the month's shape instead of only its averages.
+
+- One point per reading, x-axis = day of month, y-axis = mg/dL; the four daily slots are
+  placed at plausible times (07:00, 09:00, 14:00, 21:00) so several readings on one date
+  spread out rather than stacking.
+- The y-axis is rounded to a clean, evenly spaced scale (50/100/150/…) rather than raw
+  data bounds, and the shaded band marks the personal `beforeMealMin`–`afterMealMax`
+  target range from **Profile & Goals**.
+- Subtitle reports the count, average, lowest and highest for the month; a friendly empty
+  state appears for a month with no readings.
+- `Recharts` (~430 kB) is **lazy-loaded**, so it is fetched only when Reports is opened —
+  the initial bundle stays at ~60 kB gzipped.
+
 ## Notes
 
 ### Assumptions
@@ -228,8 +253,11 @@ Given a selected date (e.g., `15 Oct 2026`):
 
 ### What I would improve with more time
 
-- **Pagination** on `GET /api/readings` (`?page=1&limit=20`) so large histories do not load at once.
-- **Charts** (Recharts) for the month, in place of the current lightweight 7-day SVG trend.
+- **Persist care settings server-side** (`user_settings` + `GET/PUT /api/settings`) so
+  personal targets and the weekly goal follow the account across devices instead of
+  living in `localStorage`.
+- **Infinite scroll or server-side filtering for the History page**, using the pagination
+  parameters `GET /api/readings` now supports.
 - **Docker Compose** with a `postgres` service so the database does not need a local install.
 - **Redis caching** of report results, invalidated whenever a reading changes.
 - **Background jobs** with BullMQ, e.g. a daily reminder for users with fewer than 4 readings.

@@ -233,6 +233,7 @@ export default function App() {
           selectedDate={selectedReportDate}
           onChangeDate={setSelectedReportDate}
           reports={reportData}
+          readings={allReadings}
           loading={loading}
           careSettings={careSettings}
           onEditReading={openEditReading}
