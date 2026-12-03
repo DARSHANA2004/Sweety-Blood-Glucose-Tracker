@@ -247,4 +247,120 @@ describe('Sweety API integration tests', () => {
     assert.equal(emptyReport.body.daily.average, null);
     assert.deepEqual(emptyReport.body.daily.readings, []);
   });
+
+  it('paginates GET /readings with ?page=&limit= and validates both', async () => {
+    const { token } = await registerAndLogin(app, {
+      name: 'Pia',
+      email: 'pia@example.com',
+      password: 'secret123',
+    });
+
+    const seed = [
+      ['2026-10-15', 'morning', 100],
+      ['2026-10-15', 'after_lunch', 140],
+      ['2026-10-14', 'morning', 101],
+      ['2026-10-13', 'morning', 102],
+      ['2026-10-12', 'morning', 103],
+      ['2026-10-11', 'morning', 104],
+    ];
+    for (const [date, slot, value] of seed) {
+      const res = await request(app)
+        .post('/api/readings')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ date, slot, value });
+      assert.equal(res.status, 201);
+    }
+
+    // No pagination params -> original behaviour: every reading, no metadata
+    const all = await request(app)
+      .get('/api/readings')
+      .set('Authorization', `Bearer ${token}`);
+    assert.equal(all.status, 200);
+    assert.equal(all.body.readings.length, 6);
+    assert.equal(all.body.pagination, undefined);
+
+    // Page 1 of 3: newest day first, slots in order within a day
+    const page1 = await request(app)
+      .get('/api/readings?page=1&limit=2')
+      .set('Authorization', `Bearer ${token}`);
+    assert.equal(page1.status, 200);
+    assert.deepEqual(
+      page1.body.readings.map((r) => [r.date, r.slot]),
+      [
+        ['2026-10-15', 'morning'],
+        ['2026-10-15', 'after_lunch'],
+      ]
+    );
+    assert.deepEqual(page1.body.pagination, {
+      page: 1,
+      limit: 2,
+      total: 6,
+      totalPages: 3,
+      hasPrev: false,
+      hasNext: true,
+    });
+
+    const page2 = await request(app)
+      .get('/api/readings?page=2&limit=2')
+      .set('Authorization', `Bearer ${token}`);
+    assert.equal(page2.status, 200);
+    assert.deepEqual(
+      page2.body.readings.map((r) => r.date),
+      ['2026-10-14', '2026-10-13']
+    );
+    assert.equal(page2.body.pagination.hasPrev, true);
+    assert.equal(page2.body.pagination.hasNext, true);
+
+    const page3 = await request(app)
+      .get('/api/readings?page=3&limit=2')
+      .set('Authorization', `Bearer ${token}`);
+    assert.equal(page3.status, 200);
+    assert.equal(page3.body.readings.length, 2);
+    assert.equal(page3.body.pagination.hasNext, false);
+
+    // Past the end: empty page, but the totals stay truthful
+    const page4 = await request(app)
+      .get('/api/readings?page=4&limit=2')
+      .set('Authorization', `Bearer ${token}`);
+    assert.equal(page4.status, 200);
+    assert.deepEqual(page4.body.readings, []);
+    assert.equal(page4.body.pagination.total, 6);
+    assert.equal(page4.body.pagination.totalPages, 3);
+    assert.equal(page4.body.pagination.hasPrev, true);
+    assert.equal(page4.body.pagination.hasNext, false);
+
+    // `page` on its own falls back to the default limit of 20
+    const defaultLimit = await request(app)
+      .get('/api/readings?page=1')
+      .set('Authorization', `Bearer ${token}`);
+    assert.equal(defaultLimit.status, 200);
+    assert.equal(defaultLimit.body.pagination.limit, 20);
+    assert.equal(defaultLimit.body.readings.length, 6);
+
+    // The date filter composes with pagination and is counted separately
+    const filtered = await request(app)
+      .get('/api/readings?date=2026-10-15&page=1&limit=1')
+      .set('Authorization', `Bearer ${token}`);
+    assert.equal(filtered.status, 200);
+    assert.equal(filtered.body.readings.length, 1);
+    assert.equal(filtered.body.pagination.total, 2);
+    assert.equal(filtered.body.pagination.totalPages, 2);
+
+    // Invalid inputs get a clear message instead of a 500
+    const badInputs = [
+      ['page=0', 'Page must be a whole number of at least 1.'],
+      ['page=abc', 'Page must be a whole number of at least 1.'],
+      ['page=1.5', 'Page must be a whole number of at least 1.'],
+      ['limit=0', 'Limit must be a whole number between 1 and 100.'],
+      ['limit=101', 'Limit must be a whole number between 1 and 100.'],
+      ['limit=half', 'Limit must be a whole number between 1 and 100.'],
+    ];
+    for (const [query, message] of badInputs) {
+      const res = await request(app)
+        .get(`/api/readings?${query}`)
+        .set('Authorization', `Bearer ${token}`);
+      assert.equal(res.status, 400, `expected 400 for ${query}`);
+      assert.equal(res.body.error, message);
+    }
+  });
 });

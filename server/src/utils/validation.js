@@ -227,6 +227,47 @@ function getReportRanges(selectedDate) {
   };
 }
 
+const PAGINATION_DEFAULT_LIMIT = 20;
+const PAGINATION_MAX_LIMIT = 100;
+
+/**
+ * Parses `?page=&limit=` for GET /api/readings.
+ *
+ * Returns `{ paginated: false }` when neither parameter is supplied, so the
+ * endpoint keeps its original "return every reading" behaviour and pagination
+ * is something a client opts into.
+ */
+function parsePagination({ page, limit } = {}) {
+  if (page === undefined && limit === undefined) {
+    return { paginated: false };
+  }
+
+  let pageNumber = 1;
+  if (page !== undefined) {
+    pageNumber = Number(page);
+    if (!Number.isInteger(pageNumber) || pageNumber < 1) {
+      return { valid: false, error: 'Page must be a whole number of at least 1.' };
+    }
+  }
+
+  let limitNumber = PAGINATION_DEFAULT_LIMIT;
+  if (limit !== undefined) {
+    limitNumber = Number(limit);
+    if (
+      !Number.isInteger(limitNumber) ||
+      limitNumber < 1 ||
+      limitNumber > PAGINATION_MAX_LIMIT
+    ) {
+      return {
+        valid: false,
+        error: `Limit must be a whole number between 1 and ${PAGINATION_MAX_LIMIT}.`,
+      };
+    }
+  }
+
+  return { valid: true, paginated: true, page: pageNumber, limit: limitNumber };
+}
+
 module.exports = {
   SLOTS,
   SLOT_BY_KEY,
@@ -239,4 +280,7 @@ module.exports = {
   validateRegisterInput,
   validateLoginInput,
   getReportRanges,
+  parsePagination,
+  PAGINATION_DEFAULT_LIMIT,
+  PAGINATION_MAX_LIMIT,
 };

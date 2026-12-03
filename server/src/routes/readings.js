@@ -5,6 +5,7 @@ const {
   isValidDateString,
   getDuplicateSlotMessage,
   validateReadingInput,
+  parsePagination,
 } = require('../utils/validation');
 const { normalizeDateValue, serializeReading } = require('../utils/reports');
 const { seedSampleReadingsForUser } = require('../db/seed');
@@ -35,24 +36,81 @@ function createReadingsRouter(pool, getToday) {
   router.get('/', async (req, res, next) => {
     try {
       const { date } = req.query;
-      let queryText = `
-        SELECT id, reading_date, slot, value, created_at, updated_at
-        FROM readings
-        WHERE user_id = $1
-      `;
-      const params = [req.user.id];
+
+      const pagination = parsePagination(req.query);
+      if (pagination.valid === false) {
+        return res.status(400).json({ error: pagination.error });
+      }
+
+      // WHERE clause shared by the page query and the total-count query.
+      const conditions = ['user_id = $1'];
+      const whereParams = [req.user.id];
 
       if (date !== undefined) {
         if (!isValidDateString(date)) {
           return res.status(400).json({ error: 'Please select a valid date.' });
         }
-        queryText += ' AND reading_date = $2';
-        params.push(date);
+        conditions.push('reading_date = $2');
+        whereParams.push(date);
       }
 
-      const result = await pool.query(queryText, params);
+      const where = conditions.join(' AND ');
+
+      // Ordering lives in SQL so LIMIT/OFFSET slices the same sequence the
+      // client would otherwise see: newest day first, then slot order.
+      const ORDER_BY = `
+        ORDER BY reading_date DESC,
+                 CASE slot
+                   WHEN 'morning' THEN 1
+                   WHEN 'after_breakfast' THEN 2
+                   WHEN 'after_lunch' THEN 3
+                   WHEN 'after_dinner' THEN 4
+                   ELSE 5
+                 END ASC,
+                 id ASC
+      `;
+
+      let queryText = `
+        SELECT id, reading_date, slot, value, created_at, updated_at
+        FROM readings
+        WHERE ${where}
+        ${ORDER_BY}
+      `;
+      const queryParams = [...whereParams];
+
+      if (pagination.paginated) {
+        queryParams.push(pagination.limit);
+        const limitIndex = queryParams.length;
+        queryParams.push((pagination.page - 1) * pagination.limit);
+        const offsetIndex = queryParams.length;
+        queryText += ` LIMIT $${limitIndex} OFFSET $${offsetIndex}`;
+      }
+
+      const result = await pool.query(queryText, queryParams);
       const readings = sortReadings(result.rows.map(serializeReading));
-      return res.json({ readings });
+
+      if (!pagination.paginated) {
+        return res.json({ readings });
+      }
+
+      const countResult = await pool.query(
+        `SELECT COUNT(*) AS total FROM readings WHERE ${where}`,
+        whereParams
+      );
+      const total = Number(countResult.rows[0].total) || 0;
+      const totalPages = total === 0 ? 0 : Math.ceil(total / pagination.limit);
+
+      return res.json({
+        readings,
+        pagination: {
+          page: pagination.page,
+          limit: pagination.limit,
+          total,
+          totalPages,
+          hasPrev: pagination.page > 1,
+          hasNext: pagination.page < totalPages,
+        },
+      });
     } catch (err) {
       return next(err);
     }

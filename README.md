@@ -174,6 +174,40 @@ Validation enforced on both the React UI and Express API:
 - **Maximum 4 readings per day:** `"You can add only 4 readings per day."`
 - **No future dates:** `"Date cannot be in the future."`
 
+### Pagination (bonus)
+
+`GET /api/readings` accepts optional `page` and `limit` query parameters:
+
+| Request | Behaviour |
+| --- | --- |
+| `GET /api/readings` | Every reading — the original behaviour, no `pagination` object |
+| `GET /api/readings?page=1&limit=20` | Page 1, at most 20 readings, plus a `pagination` object |
+| `GET /api/readings?page=2` | Page 2 using the default `limit` of 20 |
+
+- `page` must be a whole number of at least 1; `limit` must be a whole number from 1 to 100.
+  Invalid values return `400` with a clear message (e.g. `"Page must be a whole number of at least 1."`).
+- Ordering happens **in SQL** — newest day first, then slot order, then `id` — so consecutive
+  pages never overlap or skip a reading.
+- The `date` filter composes with pagination, and `total` is counted for that filtered set.
+- A page beyond the end returns an empty `readings` array with honest totals rather than an error.
+
+```json
+{
+  "readings": [{ "id": 45, "date": "2026-10-15", "slot": "morning", "slotLabel": "Morning (fasting)", "value": 100 }],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "total": 44,
+    "totalPages": 3,
+    "hasPrev": false,
+    "hasNext": true
+  }
+}
+```
+
+The React client still calls the endpoint without parameters, so the dashboard, history,
+charts and calendar keep receiving the full dataset they aggregate over.
+
 ### Reports
 Given a selected date (e.g., `15 Oct 2026`):
 - **Daily** (`15 Oct 2026`): highest, lowest, average (1 decimal), count, and ordered readings with slot labels.
