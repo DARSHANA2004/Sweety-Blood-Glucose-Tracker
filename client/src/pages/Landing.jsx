@@ -18,7 +18,7 @@ export default function Landing({ onOpenAuth }) {
       <header className="landing-nav">
         <div className="landing-nav-inner">
           <div className="landing-nav-left">
-            <a href="#top" className="landing-brand" style={{ textDecoration: 'none' }}>
+            <a href="#top" className="landing-brand">
               <span className="brand-drop-icon" aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                   <path
