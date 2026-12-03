@@ -248,7 +248,7 @@ selected date, so a patient can see the month's shape instead of only its averag
 2. **Sign-up then log-in flow:** Registering creates the user account and redirects the user to the Log in tab to sign in with their credentials, matching the assignment flow.
 3. **Authentication via JWT in `localStorage`:** Keeps local API/proxy setup simple for a fresher-level project; for hardened production, HTTP-only cookies could be used.
 4. **In-memory PostgreSQL for automated tests:** Tests use `pg-mem` loaded with `server/src/db/schema.sql` so `npm test` runs reliably without wiping a live database.
-5. **Past dates are allowed for new readings:** The specification only forbids future dates, so the form accepts any date from the past up to today (useful for backfilling a missed slot). Only future dates are rejected with `"Date cannot be in the future."`
+5. **Only today's date can be picked in the UI:** The add form locks its date to the current day, so the app offers no way to backfill a previous date; when editing an existing reading the original date is shown but is fixed. The API still accepts past dates (only future dates are rejected with `"Date cannot be in the future."`), which the specification requires.
 6. **Duplicate checks run after the 4-per-day check:** With only 4 slots, a 5th attempt for a day is always also a duplicate; checking the daily limit first keeps both error messages reachable, matching the two rows in the specification table.
 
 ### What I would improve with more time

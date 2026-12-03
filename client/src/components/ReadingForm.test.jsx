@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ReadingForm from './ReadingForm';
 
@@ -87,33 +87,26 @@ describe('ReadingForm', () => {
     }
   });
 
-  it('blocks a future date and keeps that message while other fields change', async () => {
+  it('locks the date to today so previous records cannot be backfilled', async () => {
+    const { onSave } = renderForm();
+
+    const dateField = screen.getByLabelText('Date');
+    expect(dateField).toBeDisabled();
+    expect(dateField).toHaveValue(offsetDate(0));
+    expect(
+      screen.getByText('Readings can only be recorded for today.')
+    ).toBeInTheDocument();
+
+    // Even a synthetic change event must not move the date off today.
+    fireEvent.change(dateField, { target: { value: offsetDate(-5) } });
+    expect(dateField).toHaveValue(offsetDate(0));
+
     const user = userEvent.setup();
-    renderForm();
-
-    await user.type(screen.getByLabelText('Glucose value (mg/dl)'), '115');
-    await user.clear(screen.getByLabelText('Date'));
-    await user.type(screen.getByLabelText('Date'), offsetDate(3));
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Date cannot be in the future.'
-    );
-
-    // Editing the slot or the value must not dismiss a date error.
-    await user.click(screen.getByRole('radio', { name: /After lunch/i }));
-    await user.type(screen.getByLabelText('Glucose value (mg/dl)'), '5');
-    expect(screen.getByRole('alert')).toHaveTextContent('Date cannot be in the future.');
-  });
-
-  it('clears a validation error once the user types a valid value', async () => {
-    const user = userEvent.setup();
-    renderForm();
-
+    await user.type(screen.getByLabelText('Glucose value (mg/dl)'), '98');
     await user.click(screen.getByRole('button', { name: 'Save reading' }));
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText('Glucose value (mg/dl)'), '115');
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].date).toBe(offsetDate(0));
   });
 
   it('saves a valid reading as a number and resets the field', async () => {
@@ -138,17 +131,14 @@ describe('ReadingForm', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('accepts an earlier date so old readings can be backfilled', async () => {
+  it('clears a validation error once the user types a valid value', async () => {
     const user = userEvent.setup();
-    const { onSave } = renderForm();
+    renderForm();
 
-    await user.clear(screen.getByLabelText('Date'));
-    await user.type(screen.getByLabelText('Date'), offsetDate(-4));
-    await user.type(screen.getByLabelText('Glucose value (mg/dl)'), '98');
     await user.click(screen.getByRole('button', { name: 'Save reading' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
 
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    expect(onSave.mock.calls[0][0].date).toBe(offsetDate(-4));
+    await user.type(screen.getByLabelText('Glucose value (mg/dl)'), '115');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -206,6 +196,10 @@ describe('ReadingForm', () => {
 
     expect(screen.getByRole('heading', { name: 'Edit glucose reading' })).toBeInTheDocument();
     expect(screen.getByLabelText('Date')).toHaveValue(offsetDate(-1));
+    expect(screen.getByLabelText('Date')).toBeDisabled();
+    expect(
+      screen.getByText('The date of an existing reading is fixed and cannot be changed.')
+    ).toBeInTheDocument();
     expect(screen.getByLabelText('Glucose value (mg/dl)')).toHaveValue('133');
     expect(screen.getByRole('radio', { name: /After lunch/i })).toHaveAttribute(
       'aria-checked',

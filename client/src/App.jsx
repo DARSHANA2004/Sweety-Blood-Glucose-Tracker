@@ -53,6 +53,16 @@ export default function App() {
     setModalOpen(false);
     setPageError('');
     setActivePage('home');
+    // Drop any landing section hash (#features / #benefits) left over from before
+    // login, so the public page reopens with Home highlighted rather than the last
+    // section the visitor happened to look at.
+    if (typeof window !== 'undefined' && window.location.hash) {
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.search
+      );
+    }
   }, []);
 
   const loadData = useCallback(

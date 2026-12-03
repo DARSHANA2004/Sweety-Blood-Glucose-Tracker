@@ -34,20 +34,6 @@ export default function ReadingForm({
     }
   }, [editingReading, initialDate, initialSlot]);
 
-  function handleDateChange(nextDate) {
-    setDate(nextDate);
-    const currentToday = getTodayLocalDate();
-    if (!nextDate) {
-      setError('Please select a valid date.');
-      return;
-    }
-    if (nextDate > currentToday) {
-      setError('Date cannot be in the future.');
-      return;
-    }
-    setError('');
-  }
-
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
@@ -102,13 +88,15 @@ export default function ReadingForm({
             id="reading-date"
             type="date"
             value={date}
-            onChange={(e) => handleDateChange(e.target.value)}
+            readOnly
+            disabled
+            aria-describedby="reading-date-note"
           />
-          {!editingReading && (
-            <span className="muted small">
-              You can record readings for today or any earlier date (future dates are blocked).
-            </span>
-          )}
+          <span id="reading-date-note" className="muted small">
+            {editingReading
+              ? 'The date of an existing reading is fixed and cannot be changed.'
+              : 'Readings can only be recorded for today.'}
+          </span>
         </div>
 
         <div className="field">

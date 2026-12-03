@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 const LANDING_LINKS = [
-  { id: 'top', label: 'Home' },
+  { id: 'home', label: 'Home' },
   { id: 'features', label: 'Features' },
   { id: 'benefits', label: 'Benefits' },
 ];
@@ -10,15 +10,15 @@ export default function Landing({ onOpenAuth }) {
   // Start on the section named in the URL (e.g. /#features) so deep links match.
   const [activeLink, setActiveLink] = useState(() => {
     const hash = typeof window === 'undefined' ? '' : window.location.hash.replace('#', '');
-    return LANDING_LINKS.some((link) => link.id === hash) ? hash : 'top';
+    return LANDING_LINKS.some((link) => link.id === hash) ? hash : 'home';
   });
 
   return (
-    <div className="landing-shell" id="top">
+    <div className="landing-shell" id="home">
       <header className="landing-nav">
         <div className="landing-nav-inner">
           <div className="landing-nav-left">
-            <a href="#top" className="landing-brand">
+            <a href="#home" className="landing-brand">
               <span className="brand-drop-icon" aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                   <path
