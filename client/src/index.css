@@ -950,17 +950,6 @@ select:focus {
   box-shadow: 0 1px 4px rgba(34, 46, 50, 0.08);
 }
 
-.demo-hint-box {
-  margin-top: 1rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
 /* Dashboard Layout */
 .dashboard-shell {
   min-height: 100vh;

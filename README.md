@@ -20,7 +20,7 @@ npm run dev            # API on http://localhost:4000, client on http://localhos
 ```
 
 `npm run dev` also tries to start the local PostgreSQL service if it is not already running.
-Open <http://localhost:5173> and log in with the demo account: `demo@sweety.app` / `demo1234`.
+Open <http://localhost:5173> and sign up for a new account.
 
 See the detailed walkthrough below for environment variables and database setup.
 
@@ -127,7 +127,7 @@ Single-line install, schema init, and optional sample previous-date seeding:
 npm run install:all && npm run db:init && npm run db:seed
 ```
 
-`db:seed` creates a demo account (`demo@sweety.app` / `demo1234`) with sample readings for previous dates and the previous month.
+`db:seed` creates a demo user with sample readings for previous dates and the previous month.
 
 *(On Windows PowerShell if `npm.ps1` is blocked by execution policy, use `npm.cmd run install:all; npm.cmd run db:init`.)*
 

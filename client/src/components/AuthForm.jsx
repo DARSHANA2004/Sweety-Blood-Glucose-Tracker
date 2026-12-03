@@ -23,14 +23,6 @@ export default function AuthForm({ initialMode = 'login', onBack, onLoginSuccess
     setNotice('');
   }
 
-  function fillDemoCredentials() {
-    setMode('login');
-    setEmail('demo@sweety.app');
-    setPassword('demo1234');
-    setError('');
-    setNotice('Demo credentials filled. Click Log in to view sample history.');
-  }
-
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
@@ -195,17 +187,6 @@ export default function AuthForm({ initialMode = 'login', onBack, onLoginSuccess
               : 'Log in'}
           </button>
         </form>
-
-        {mode === 'login' && (
-          <div className="demo-hint-box">
-            <span className="muted small">
-              Demo account: <code>demo@sweety.app</code> / <code>demo1234</code>
-            </span>
-            <button type="button" className="link-btn small" onClick={fillDemoCredentials}>
-              Use demo
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
