@@ -70,6 +70,7 @@ export default function Reports({
               aria-label="Report date"
               type="date"
               value={selectedDate}
+              max={getTodayLocalDate()}
               onChange={(e) => e.target.value && onChangeDate(e.target.value)}
               style={{ width: 'auto' }}
             />

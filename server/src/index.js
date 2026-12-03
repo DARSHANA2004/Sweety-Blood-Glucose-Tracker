@@ -12,8 +12,20 @@ async function start() {
   await initDatabase(pool);
 
   const app = createApp({ pool });
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`Sweety API listening on http://localhost:${PORT}`);
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(
+        `Port ${PORT} is already in use. Stop the other process holding it, ` +
+          `or set a different PORT in server/.env.`
+      );
+      process.exit(1);
+    }
+    console.error('Failed to start Sweety API:', err);
+    process.exit(1);
   });
 }
 

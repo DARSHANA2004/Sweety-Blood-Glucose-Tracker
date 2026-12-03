@@ -15,6 +15,11 @@ export default function ReadingForm({
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // Date-related errors should stay visible while the user edits the slot or value.
+  function isDateError(message) {
+    return message === 'Date cannot be in the future.' || message === 'Please select a valid date.';
+  }
+
   useEffect(() => {
     if (editingReading) {
       setDate(editingReading.date);
@@ -40,22 +45,12 @@ export default function ReadingForm({
       setError('Date cannot be in the future.');
       return;
     }
-    if (!editingReading && nextDate < currentToday) {
-      setError('You can only choose the present date.');
-      return;
-    }
     setError('');
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
-
-    const currentToday = getTodayLocalDate();
-    if (!editingReading && date && date < currentToday) {
-      setError('You can only choose the present date.');
-      return;
-    }
 
     const clientError = validateReadingClient({ date, slot, value });
     if (clientError) {
@@ -111,7 +106,7 @@ export default function ReadingForm({
           />
           {!editingReading && (
             <span className="muted small">
-              New readings can only be added for today&apos;s date ({today}).
+              You can record readings for today or any earlier date (future dates are blocked).
             </span>
           )}
         </div>
@@ -128,7 +123,7 @@ export default function ReadingForm({
                 className={`slot-option-btn ${slot === item.key ? 'selected' : ''}`}
                 onClick={() => {
                   setSlot(item.key);
-                  if (error && error !== 'You can only choose the present date.') {
+                  if (error && !isDateError(error)) {
                     setError('');
                   }
                 }}
@@ -151,7 +146,7 @@ export default function ReadingForm({
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
-                if (error && error !== 'You can only choose the present date.') {
+                if (error && !isDateError(error)) {
                   setError('');
                 }
               }}

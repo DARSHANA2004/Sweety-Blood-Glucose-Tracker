@@ -10,12 +10,26 @@ Sweety is a full-stack web application where a diabetes patient can sign up, log
 - **Auth & Security:** `bcrypt` password hashing + JWT Bearer authentication
 - **Tests:** Node's built-in test runner (`node --test`), `supertest`, and `pg-mem`
 
+## Quick Start
+
+```bash
+npm run install:all   # install dependencies for server/ and client/
+npm run db:init        # create the database tables
+npm run db:seed        # optional: demo user + sample readings
+npm run dev            # API on http://localhost:4000, client on http://localhost:5173
+```
+
+`npm run dev` also tries to start the local PostgreSQL service if it is not already running.
+Open <http://localhost:5173> and log in with the demo account: `demo@sweety.app` / `demo1234`.
+
+See the detailed walkthrough below for environment variables and database setup.
+
 ## Project Structure
 
 ```
 .
-├── package.json
-├── dev.js
+├── package.json          # root scripts: install:all, db:init, db:seed, dev, test
+├── dev.js                # starts PostgreSQL + API + client together for `npm run dev`
 ├── README.md
 ├── server/
 │   ├── package.json
@@ -26,7 +40,8 @@ Sweety is a full-stack web application where a diabetes patient can sign up, log
 │   │   ├── db/
 │   │   │   ├── pool.js
 │   │   │   ├── schema.sql
-│   │   │   └── init.js
+│   │   │   ├── init.js
+│   │   │   └── seed.js
 │   │   ├── middleware/
 │   │   │   ├── auth.js
 │   │   │   └── errorHandler.js
@@ -52,8 +67,11 @@ Sweety is a full-stack web application where a diabetes patient can sign up, log
         ├── main.jsx
         ├── components/
         │   ├── AuthForm.jsx
+        │   ├── ConsistencyCalendar.jsx
         │   ├── GlucoseSummary.jsx
+        │   ├── GuidancePanel.jsx
         │   ├── Header.jsx
+        │   ├── InsightsPanel.jsx
         │   ├── ReadingCard.jsx
         │   ├── ReadingForm.jsx
         │   ├── ReadingProgress.jsx
@@ -65,10 +83,13 @@ Sweety is a full-stack web application where a diabetes patient can sign up, log
         │   ├── AddReading.jsx
         │   ├── History.jsx
         │   ├── Home.jsx
+        │   ├── Landing.jsx
         │   ├── Profile.jsx
         │   └── Reports.jsx
-        └── services/
-            └── readingService.js
+        ├── services/
+        │   └── readingService.js
+        └── utils/
+            └── guidance.js
 ```
 
 ## Setup & Running Locally
@@ -160,9 +181,23 @@ Given a selected date (e.g., `15 Oct 2026`):
 - **Monthly (Previous)** (`1 Sep – 30 Sep 2026`): highest, lowest, average (1 decimal), and count for the full previous calendar month.
 - Friendly empty states are displayed when a period has no readings.
 
-## Assumptions
+## Notes
+
+### Assumptions
 
 1. **Local calendar dates (`YYYY-MM-DD`):** Readings represent calendar dates without time-of-day timestamps, stored as PostgreSQL `DATE`. Future-date checks compare against the server's local calendar date (assuming patient and server share the same local date in local/single-region deployment).
 2. **Sign-up then log-in flow:** Registering creates the user account and redirects the user to the Log in tab to sign in with their credentials, matching the assignment flow.
 3. **Authentication via JWT in `localStorage`:** Keeps local API/proxy setup simple for a fresher-level project; for hardened production, HTTP-only cookies could be used.
 4. **In-memory PostgreSQL for automated tests:** Tests use `pg-mem` loaded with `server/src/db/schema.sql` so `npm test` runs reliably without wiping a live database.
+5. **Past dates are allowed for new readings:** The specification only forbids future dates, so the form accepts any date from the past up to today (useful for backfilling a missed slot). Only future dates are rejected with `"Date cannot be in the future."`
+6. **Duplicate checks run after the 4-per-day check:** With only 4 slots, a 5th attempt for a day is always also a duplicate; checking the daily limit first keeps both error messages reachable, matching the two rows in the specification table.
+
+### What I would improve with more time
+
+- **Pagination** on `GET /api/readings` (`?page=1&limit=20`) so large histories do not load at once.
+- **Charts** (Recharts) for the month, in place of the current lightweight 7-day SVG trend.
+- **Docker Compose** with a `postgres` service so the database does not need a local install.
+- **Redis caching** of report results, invalidated whenever a reading changes.
+- **Background jobs** with BullMQ, e.g. a daily reminder for users with fewer than 4 readings.
+- **Refresh tokens / HTTP-only cookies** instead of a JWT in `localStorage`.
+- **A doctor role** that can view reports for patients assigned to them.

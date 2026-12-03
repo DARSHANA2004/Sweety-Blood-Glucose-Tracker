@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import Header from '../components/Header';
 import ReadingCard from '../components/ReadingCard';
-import { SLOTS } from '../constants';
+import { SLOTS, getTodayLocalDate } from '../constants';
 
 export default function History({
   user,
@@ -46,6 +46,7 @@ export default function History({
               id="history-date-filter"
               type="date"
               value={filterDate}
+              max={getTodayLocalDate()}
               onChange={(e) => setFilterDate(e.target.value)}
             />
           </div>
